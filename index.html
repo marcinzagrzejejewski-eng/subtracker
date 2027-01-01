@@ -1,715 +1,222 @@
 <!doctype html>
 <html lang="pl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#070c18" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SubTracker" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>SubTracker</title>
-  <style>
-    :root {
-      --bg: #060a14;
-      --card: rgba(18, 28, 52, 0.88);
-      --muted: #94a3b8;
-      --text: #f8fafc;
-      --accent: #22d3ee;
-      --accent-2: #818cf8;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --danger: #f87171;
-      --border: rgba(148, 163, 184, 0.18);
-      --ring: rgba(34, 211, 238, 0.35);
-    }
-    * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body {
-      margin: 0; color: var(--text); padding: 18px 16px 56px; min-height: 100vh;
-      background:
-        radial-gradient(880px 420px at 10% -8%, rgba(34, 211, 238, 0.22), transparent 60%),
-        radial-gradient(760px 420px at 92% 2%, rgba(129, 140, 248, 0.22), transparent 62%),
-        radial-gradient(600px 360px at 50% 100%, rgba(52, 211, 153, 0.08), transparent 65%),
-        var(--bg);
-    }
-    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: .45; }
-    }
-    @keyframes scanLine {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(260%); }
-    }
-
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 4px 2px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .app-icon {
-      width: 44px; height: 44px; border-radius: 14px; flex: 0 0 auto;
-      background: linear-gradient(145deg, #0b1326, #1b2559);
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      display: grid; place-items: center;
-      box-shadow: 0 12px 28px rgba(34, 211, 238, 0.22), inset 0 1px 0 rgba(255,255,255,.18);
-    }
-    h1 { margin: 0; font-size: 1.42rem; letter-spacing: -0.025em; font-weight: 800; }
-    .sub { color: var(--muted); font-size: .84rem; margin-top: 2px; }
-
-    .card {
-      background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 20px; padding: 16px;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
-      animation: fadeUp .35s ease both;
-    }
-
-    .hero {
-      position: relative; overflow: hidden;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(129, 140, 248, 0.14) 52%, rgba(11, 18, 35, 0.94));
-      border-color: rgba(34, 211, 238, 0.32);
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; position: relative; z-index: 1; }
-    .eyebrow { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: #67e8f9; font-weight: 700; }
-    .hero-big { font-size: clamp(2rem, 6.2vw, 2.85rem); font-weight: 850; letter-spacing: -0.035em; margin-top: 4px; line-height: 1.04; }
-    .next-pill {
-      background: rgba(6, 10, 20, 0.72); border: 1px solid var(--border);
-      border-radius: 15px; padding: 11px 14px; min-width: 195px;
-    }
-    .next-pill .v { font-weight: 750; color: #fde68a; margin-top: 3px; font-size: .98rem; display: flex; align-items: center; gap: 8px; }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); animation: pulseDot 1.8s ease-in-out infinite; flex: 0 0 auto; }
-
-    .pulse-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 14px; }
-    @media (max-width: 640px) { .pulse-grid { grid-template-columns: 1fr; } }
-    .ring-card {
-      display: flex; align-items: center; gap: 14px;
-      background: rgba(6, 10, 20, 0.52); border: 1px solid rgba(255,255,255,.08);
-      border-radius: 16px; padding: 12px 14px; position: relative; overflow: hidden;
-    }
-    .ring-svg { width: 72px; height: 72px; flex: 0 0 auto; transform: rotate(-90deg); }
-    .ring-track { fill: none; stroke: rgba(148, 163, 184, 0.16); stroke-width: 7; }
-    .ring-fill {
-      fill: none; stroke: url(#ringGrad); stroke-width: 7; stroke-linecap: round;
-      transition: stroke-dashoffset .75s cubic-bezier(.22,1,.36,1);
-    }
-    .radar-card {
-      background: rgba(6, 10, 20, 0.52); border: 1px solid rgba(255,255,255,.08);
-      border-radius: 16px; padding: 12px 14px; position: relative; overflow: hidden;
-      display: grid; gap: 8px; align-content: center;
-    }
-    .radar-bar {
-      position: relative; height: 10px; border-radius: 999px;
-      background: rgba(255,255,255,.06); overflow: hidden; border: 1px solid rgba(255,255,255,.08);
-    }
-    .radar-scan {
-      position: absolute; top: 0; bottom: 0; width: 42%;
-      background: linear-gradient(90deg, transparent, rgba(34,211,238,.45), transparent);
-      animation: scanLine 2.8s linear infinite;
-    }
-    .radar-ticks { display: flex; justify-content: space-between; font-size: .74rem; color: var(--muted); }
-
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
-    .kpi { background: rgba(6, 10, 20, 0.48); border: 1px solid rgba(255,255,255,.08); border-radius: 15px; padding: 12px 14px; }
-    .kpi .n { font-size: 1.22rem; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
-
-    .mix-bar {
-      height: 12px; border-radius: 999px; overflow: hidden; display: flex;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); margin-top: 14px;
-    }
-    .mix-bar > div { transition: width .55s cubic-bezier(.22,1,.36,1); }
-    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: .81rem; color: #cbd5e1; }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-
-    .form-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .form-title { font-weight: 700; font-size: .95rem; }
-    form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 9px; }
-    @media (max-width: 620px) { form { grid-template-columns: 1fr 1fr; } }
-    .actions-row { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-
-    input, select, button {
-      background: rgba(6, 10, 20, 0.85); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: .92rem;
-      transition: border-color .15s, box-shadow .15s, transform .08s;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
-    button { background: linear-gradient(135deg, var(--accent), #67e8f9); color: #04111d; font-weight: 800; border: 0; cursor: pointer; }
-    button:active { transform: scale(0.98); }
-    button.ghost { background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
-    button.danger { background: rgba(248,113,113,0.16); color: #fecaca; border: 1px solid rgba(248,113,113,0.42); font-weight: 700; }
-    button.sm { padding: 7px 11px; font-size: .82rem; border-radius: 10px; }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .list { display: grid; gap: 9px; }
-    .item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px 15px;
-      animation: fadeUp .25s ease both;
-    }
-    @media (max-width: 580px) {
-      .item { flex-direction: column; align-items: flex-start; }
-      .right { width: 100%; justify-content: space-between; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.06); }
-    }
-    .right { display: flex; align-items: center; gap: 12px; }
-    .badge { font-size: .73rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: #cbd5e1; background: rgba(255,255,255,.03); }
-    .soon { color: var(--warn); border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.08); }
-    .overdue { color: var(--danger); border-color: rgba(248,113,113,.45); background: rgba(248,113,113,.08); }
-
-    .err {
-      display: none; background: rgba(248,113,113,.16); border: 1px solid rgba(248,113,113,.55);
-      color: #fecaca; padding: 11px 14px; border-radius: 14px; font-size: .86rem;
-    }
-
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
-      display: none; place-items: center; padding: 16px; z-index: 60;
-    }
-    .modal-bg.open { display: grid; }
-    .modal { width: 100%; max-width: 480px; display: grid; gap: 12px; }
-    .cat-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--border);
-    }
-    .cat-add { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
-    input[type="color"] { width: 48px; height: 42px; padding: 3px; cursor: pointer; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070c18">
+<title>SubTracker 2.0</title>
+<style>
+:root{--bg:#060a14;--panel:rgba(18,28,52,.9);--panel2:rgba(6,10,20,.58);--text:#f8fafc;--muted:#94a3b8;--accent:#22d3ee;--accent2:#818cf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--border:rgba(148,163,184,.2);--shadow:0 18px 42px #0006}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0;padding:18px 15px 60px;min-height:100vh;background:radial-gradient(850px 420px at 10% -8%,#22d3ee25,transparent 60%),radial-gradient(760px 420px at 92% 2%,#818cf825,transparent 62%),var(--bg);color:var(--text)}
+body.light{--bg:#eef3fb;--panel:#fff;--panel2:#f5f8fc;--text:#172033;--muted:#64748b;--border:#d9e2ef;--shadow:0 12px 30px #23334a18;background:linear-gradient(135deg,#edf7ff,#f6f5ff)}
+button,input,select{font:inherit}
+button,input,select{border:1px solid var(--border);border-radius:11px;padding:10px 12px;background:var(--panel2);color:var(--text)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;font-weight:700;background:linear-gradient(135deg,var(--accent),#67e8f9);color:#04111d;border:0}
+button.secondary{background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+button.danger{background:#f8717120;color:var(--bad);border:1px solid #f8717166}
+button.small{padding:7px 10px;font-size:.82rem}
+button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1100px;margin:auto;display:grid;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#0b1326,#1b2559);border:1px solid #22d3ee77;font-size:23px}
+h1{font-size:1.45rem;margin:0;letter-spacing:-.04em}.muted{color:var(--muted);font-size:.84rem}.controls,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:19px;padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.hero{background:linear-gradient(135deg,#22d3ee22,#818cf822 55%,var(--panel));border-color:#22d3ee55}
+.heroTop{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:800}
+.big{font-size:clamp(2rem,6vw,3rem);font-weight:850;letter-spacing:-.05em;margin:4px 0}
+.pill{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:11px 14px;min-width:190px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.kpi{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:12px}.kpi b{display:block;font-size:1.25rem;margin-top:5px}
+.sectionHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h2{font-size:1.05rem;margin:0}
+.formGrid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1.2fr;gap:9px}
+.formGrid label,.field{display:grid;gap:5px;font-size:.8rem;color:var(--muted)}
+.formGrid input,.formGrid select{width:100%;min-width:0}
+.formActions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.list{display:grid;gap:9px}.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:13px 15px}
+.itemTitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.badge{font-size:.72rem;border:1px solid var(--border);border-radius:99px;padding:3px 8px;color:var(--muted)}
+.badge.warn{color:var(--warn);border-color:#fbbf2466}.badge.bad{color:var(--bad);border-color:#f8717166}.badge.good{color:var(--ok);border-color:#34d39966}
+.itemRight{display:flex;align-items:center;gap:12px}.price{text-align:right}.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{background:var(--panel2);border:1px solid var(--border);color:var(--text)}.tab.active{background:var(--accent);color:#04111d}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.mix{height:12px;display:flex;overflow:hidden;border-radius:99px;background:var(--panel2);margin-top:12px}.mix>span{height:100%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:.8rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--border)}th{color:var(--muted);font-weight:600}
+.calendarHead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dayName{text-align:center;color:var(--muted);font-size:.75rem;padding:5px}
+.day{min-height:78px;border:1px solid var(--border);border-radius:10px;padding:6px;background:var(--panel2);font-size:.8rem;cursor:pointer}.day.dim{opacity:.35}.day.today{outline:2px solid var(--accent)}.day.selected{background:#22d3ee22;border-color:var(--accent)}.dayTotal{font-size:.7rem;color:var(--ok);margin-top:5px;overflow-wrap:anywhere}
+.notice{padding:11px 13px;border-radius:12px;background:#22d3ee12;border:1px solid #22d3ee44;color:var(--text);font-size:.86rem}
+.error{display:none;padding:11px;border-radius:12px;background:#f8717120;color:var(--bad);border:1px solid #f8717166}
+.modalBg{display:none;position:fixed;inset:0;background:#020617cc;backdrop-filter:blur(7px);z-index:20;place-items:center;padding:15px}.modalBg.open{display:grid}.modal{width:min(520px,100%);max-height:85vh;overflow:auto}
+.catrow{display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border);border-radius:10px;margin-top:7px}
+progress{width:100%;height:10px;accent-color:var(--accent)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+small{color:var(--muted)}
+@media(max-width:850px){.formGrid{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){body{padding:12px 10px 40px}.formGrid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}.itemRight{width:100%;justify-content:space-between;border-top:1px solid var(--border);padding-top:8px}.grid{grid-template-columns:1fr 1fr}.day{min-height:62px;padding:4px}.dayTotal{font-size:.62rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <div class="err" id="errBox"></div>
-
-  <header class="header">
-    <div class="brand">
-      <div class="app-icon" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="8.2" stroke="url(#logoGrad)" stroke-width="2.2" stroke-dasharray="40 14" stroke-linecap="round"/>
-          <circle cx="12" cy="12" r="3.1" fill="#34d399"/>
-          <path d="M17.5 6.5L20 4" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
-          <defs>
-            <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#22d3ee"/>
-              <stop offset="1" stop-color="#818cf8"/>
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-      <div>
-        <h1>SubTracker</h1>
-        <div class="sub" id="subtitle">Radar kosztów cyklicznych · offline PWA</div>
-      </div>
-    </div>
-    <div class="row">
-      <button class="ghost sm" type="button" id="openCatsBtn">Kategorie</button>
-      <select id="langSelect" aria-label="Language">
-        <option value="pl">PL</option>
-        <option value="en">EN</option>
-      </select>
-      <select id="currSelect" aria-label="Currency">
-        <option value="PLN">PLN</option>
-        <option value="EUR">EUR</option>
-        <option value="USD">USD</option>
-        <option value="GBP">GBP</option>
-      </select>
+  <div id="error" class="error" role="alert"></div>
+  <header>
+    <div class="brand"><div class="logo">◉</div><div><h1>SubTracker <span class="badge">2.0</span></h1><div class="muted">Twoje centrum zarządzania kosztami cyklicznymi</div></div></div>
+    <div class="controls">
+      <select id="currency" aria-label="Waluta prezentacji"><option>PLN</option><option>EUR</option><option>USD</option><option>GBP</option></select>
+      <button id="themeBtn" class="secondary small" type="button">☀ Jasny</button>
+      <button id="categoriesBtn" class="secondary small" type="button">Kategorie</button>
     </div>
   </header>
 
   <section class="card hero">
-    <div class="hero-top">
-      <div>
-        <div class="eyebrow" id="heroLabel">Łączne obciążenie roczne</div>
-        <div class="hero-big" id="kpiYear">0</div>
-        <div class="sub" id="heroSub">0 pozycji</div>
-      </div>
-      <div class="next-pill">
-        <div class="sub" id="nextLabel">Najbliższe odnowienie</div>
-        <div class="v"><span class="live-dot"></span><span id="nextVal">—</span></div>
-      </div>
+    <div class="heroTop"><div><div class="eyebrow">Roczne obciążenie subskrypcjami</div><div class="big" id="annualTotal">—</div><div class="muted" id="itemCount">—</div></div>
+      <div class="pill"><div class="muted">Najbliższa płatność</div><strong id="nextPayment">—</strong><div class="muted" id="nextDate">—</div></div></div>
+    <div class="grid">
+      <div class="kpi"><div class="muted">Średnio miesięcznie</div><b id="monthlyTotal">—</b></div>
+      <div class="kpi"><div class="muted">Koszt dzienny</div><b id="dailyTotal">—</b></div>
+      <div class="kpi"><div class="muted">Płatności w 30 dni</div><b id="next30">—</b></div>
+      <div class="kpi"><div class="muted">Odnowienia w 7 dni</div><b id="next7">—</b></div>
     </div>
-
-    <div class="pulse-grid">
-      <div class="ring-card">
-        <svg class="ring-svg" viewBox="0 0 84 84">
-          <defs>
-            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#22d3ee"/>
-              <stop offset="100%" stop-color="#34d399"/>
-            </linearGradient>
-          </defs>
-          <circle class="ring-track" cx="42" cy="42" r="33"/>
-          <circle class="ring-fill" id="ringFill" cx="42" cy="42" r="33" stroke-dasharray="207.3" stroke-dashoffset="207.3"/>
-        </svg>
-        <div>
-          <div class="eyebrow" id="ringEyebrow">Dominująca kategoria</div>
-          <div style="font-size:1.35rem;font-weight:800;margin-top:2px" id="ringPct">0%</div>
-          <div class="sub" id="ringCat">—</div>
-        </div>
-      </div>
-
-      <div class="radar-card">
-        <div class="radar-ticks">
-          <span id="radarTitle">Radar 30 dni</span>
-          <strong style="color:#67e8f9" id="radarSum">0</strong>
-        </div>
-        <div class="radar-bar">
-          <div class="radar-scan"></div>
-        </div>
-        <div class="radar-ticks">
-          <span id="radarHint">Szacowane płatności w najbliższym miesiącu</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="kpis">
-      <div class="kpi"><div class="sub" id="lblMonth">Średnio / mies.</div><div class="n" id="kpiMonth">0</div></div>
-      <div class="kpi"><div class="sub" id="lblDay">Koszt / dzień</div><div class="n" id="kpiDay">0</div></div>
-      <div class="kpi"><div class="sub" id="lblSoon">Odnowienie ≤ 7 dni</div><div class="n" id="kpiSoon">0</div></div>
-    </div>
-    <div class="mix-bar" id="mixBar"></div>
-    <div class="legend" id="legend"></div>
+    <div class="mix" id="mixBar"></div><div class="legend" id="legend"></div>
   </section>
 
-  <section class="card" id="formCard">
-    <div class="form-head">
-      <div class="form-title" id="formTitle">Nowa subskrypcja</div>
-      <span class="badge" id="editBadge" style="display:none">Tryb edycji</span>
-    </div>
-    <form id="subForm">
-      <input id="nameInput" placeholder="Nazwa (np. Netflix)" required />
-      <input id="amountInput" type="number" step="0.01" min="0" placeholder="Kwota" required />
-      <select id="cycleInput">
-        <option value="monthly">Miesięcznie</option>
-        <option value="yearly">Rocznie</option>
-      </select>
-      <select id="categoryInput"></select>
-      <input id="dateInput" type="date" required />
-      <div class="actions-row">
-        <button type="submit" id="submitBtn">Dodaj subskrypcję</button>
-        <button type="button" class="ghost" id="cancelEditBtn" style="display:none">Anuluj</button>
-      </div>
+  <section class="card">
+    <div class="sectionHead"><h2 id="formHeading">Dodaj subskrypcję</h2><span class="badge" id="editingBadge" hidden>Tryb edycji</span></div>
+    <form id="subForm" class="formGrid">
+      <label>Nazwa<input id="name" maxlength="80" placeholder="np. Netflix" required></label>
+      <label>Kwota<input id="amount" type="number" min="0.01" step="0.01" placeholder="49.99" required></label>
+      <label>Cykl<select id="cycle"><option value="monthly">Miesięcznie</option><option value="yearly">Rocznie</option><option value="weekly">Tygodniowo</option></select></label>
+      <label>Kategoria<select id="category"></select></label>
+      <label>Następna płatność<input id="date" type="date" required></label>
+      <label>Priorytet<select id="priority"><option value="essential">Niezbędna</option><option value="useful" selected>Przydatna</option><option value="optional">Opcjonalna</option></select></label>
+      <label>Waluta ceny<select id="itemCurrency"><option>PLN</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+      <label>Limit / budżet (opcjonalnie)<input id="budget" type="number" min="0" step=".01" placeholder="np. 300"></label>
+      <div class="formActions"><button type="submit" id="saveBtn">Dodaj subskrypcję</button><button type="button" class="secondary" id="cancelEdit" hidden>Anuluj edycję</button></div>
     </form>
   </section>
 
   <div class="toolbar">
-    <div class="row">
-      <select id="sortBy"></select>
-      <select id="filterCat"></select>
-    </div>
-    <div class="row">
-      <button class="ghost sm" id="exportCsvBtn" type="button">CSV</button>
-      <button class="ghost sm" id="exportJsonBtn" type="button">JSON</button>
-      <label class="ghost sm" style="cursor:pointer">Import <input id="importFile" type="file" accept="application/json" hidden /></label>
-      <button class="ghost sm" id="resetDemoBtn" type="button">Reset demo</button>
-    </div>
+    <div class="tabs"><button class="tab active" data-view="list">Subskrypcje</button><button class="tab" data-view="calendar">Kalendarz</button><button class="tab" data-view="insights">Analiza i oszczędności</button></div>
+    <div class="row"><select id="filter"><option value="all">Wszystkie kategorie</option></select><select id="sort"><option value="date">Termin płatności</option><option value="cost">Koszt roczny</option><option value="name">Nazwa A–Z</option></select></div>
   </div>
+  <section id="listView" class="list"></section>
 
-  <div class="list" id="list"></div>
+  <section id="calendarView" class="card" hidden>
+    <div class="calendarHead"><button class="secondary small" id="prevMonth">‹</button><h2 id="monthLabel"></h2><button class="secondary small" id="nextMonth">›</button></div>
+    <div class="calendar" id="calendar"></div><div id="dayDetails" class="notice" style="margin-top:12px">Wybierz dzień, aby zobaczyć płatności.</div>
+  </section>
+
+  <section id="insightsView" class="two" hidden>
+    <div class="card"><h2>Potencjalne oszczędności</h2><p class="muted">Symulacja rezygnacji z pozycji oznaczonych jako opcjonalne lub przydatne. Nic nie zostanie usunięte.</p>
+      <div class="kpi"><div class="muted">Oszczędność roczna – opcjonalne</div><b id="optionalSaving">—</b></div>
+      <div class="kpi" style="margin-top:8px"><div class="muted">Oszczędność roczna – przydatne + opcjonalne</div><b id="allSaving">—</b></div>
+      <h3>Symulator</h3><div id="simulation"></div>
+    </div>
+    <div class="card"><h2>Struktura kosztów</h2><div id="categoryAnalysis"></div><hr style="border-color:var(--border);margin:18px 0">
+      <h2>Budżet miesięczny</h2><div id="budgetAnalysis" class="muted" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="grid-column:1/-1"><h2>Historia zmian cen</h2><p class="muted">Każda zmiana kwoty podczas edycji zapisuje poprzednią cenę i datę.</p><div id="priceHistory"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="sectionHead"><h2>Dane i kopie zapasowe</h2><div class="row"><button id="exportJson" class="secondary small">Eksport kopii JSON</button><button id="exportCsv" class="secondary small">Eksport CSV</button><label class="secondary small" style="cursor:pointer">Import JSON <input type="file" id="importFile" accept=".json,application/json" hidden></label><button id="notifyBtn" class="secondary small">Włącz przypomnienia</button></div></div>
+    <div class="muted" id="backupInfo">Dane są przechowywane lokalnie w tej przeglądarce. Eksportuj kopię, aby uniknąć ich utraty.</div>
+    <div class="row" style="margin-top:12px"><button id="demoBtn" class="secondary small">Załaduj dane przykładowe</button><button id="clearBtn" class="danger small">Usuń wszystkie dane</button></div>
+  </section>
+  <footer class="muted">SubTracker 2.0 · działa lokalnie · kursy walut są pobierane online, a bez internetu prezentowane są wartości w walucie pozycji.</footer>
 </div>
 
-<div class="modal-bg" id="catsModal" onclick="if(event.target===this)closeCats()">
-  <div class="card modal">
-    <div class="form-head" style="margin:0">
-      <h3 style="margin:0" id="catsModalTitle">Zarządzanie kategoriami</h3>
-      <button class="ghost sm" type="button" onclick="closeCats()">✕</button>
-    </div>
-    <form class="cat-add" id="catForm">
-      <input id="newCatName" placeholder="Nowa kategoria (np. Zdrowie)" required />
-      <input id="newCatColor" type="color" value="#ec4899" aria-label="Kolor" />
-      <button type="submit" class="sm" id="addCatBtn">Dodaj</button>
-    </form>
-    <div id="catsList" style="display:grid;gap:8px;"></div>
+<div class="modalBg" id="catsModal" role="dialog" aria-modal="true" aria-labelledby="catsTitle">
+  <div class="card modal"><div class="sectionHead"><h2 id="catsTitle">Kategorie</h2><button class="secondary small" id="closeCats">✕</button></div>
+    <form id="catForm" class="row"><input id="catName" placeholder="Nazwa kategorii" required><input id="catColor" type="color" value="#ec4899" aria-label="Kolor"><button class="small">Dodaj</button></form><div id="catsList"></div>
   </div>
 </div>
-
-<div class="modal-bg" id="delModal" onclick="if(event.target===this)closeDel()">
-  <div class="card modal">
-    <h3 style="margin:0" id="delTitle">Usunąć subskrypcję?</h3>
-    <p class="sub" id="delDesc" style="margin:0;line-height:1.45"></p>
-    <div class="row" style="justify-content:flex-end;margin-top:4px">
-      <button class="ghost sm" type="button" onclick="closeDel()" id="delCancel">Anuluj</button>
-      <button class="danger sm" type="button" id="delConfirm">Tak, usuń</button>
-    </div>
-  </div>
+<div class="modalBg" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="card modal"><h2 id="confirmTitle">Potwierdź usunięcie</h2><p id="confirmText" class="muted"></p><div class="row" style="justify-content:flex-end"><button class="secondary small" id="confirmCancel">Anuluj</button><button class="danger small" id="confirmYes">Usuń</button></div></div>
 </div>
 
 <script>
-const errBox = document.getElementById("errBox");
-const showErr = (msg) => { errBox.style.display = "block"; errBox.textContent = "JS error: " + msg; };
-window.addEventListener("error", (e) => showErr(e.message));
-window.addEventListener("unhandledrejection", (e) => showErr(String(e.reason || e)));
-
-const ITEMS_KEY = "subtracker_items_v7";
-const PREFS_KEY = "subtracker_prefs_v7";
-const CATS_KEY  = "subtracker_cats_v7";
-const SEED_KEY  = "subtracker_seeded_v7";
-
-const defaultCats = () => ([
-  { id: "streaming", namePl: "Streaming", nameEn: "Streaming", color: "#22d3ee" },
-  { id: "cloud",     namePl: "Chmura",    nameEn: "Cloud",     color: "#818cf8" },
-  { id: "work",      namePl: "Praca / AI",nameEn: "Work / AI", color: "#34d399" },
-  { id: "other",     namePl: "Inne / Dom",nameEn: "Other",     color: "#fbbf24" }
-]);
-
-const addDaysISO = (days) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-};
-const todayISO = () => addDaysISO(0);
-const uid = () => (crypto && crypto.randomUUID ? crypto.randomUUID() : "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
-
-const demoItems = () => ([
-  { id: uid(), name: "Streaming Pack", amount: 55, cycle: "monthly", category: "streaming", nextDate: addDaysISO(4) },
-  { id: uid(), name: "Cloud Storage", amount: 44.99, cycle: "monthly", category: "cloud", nextDate: addDaysISO(18) },
-  { id: uid(), name: "AI Tools", amount: 99, cycle: "monthly", category: "work", nextDate: todayISO() },
-  { id: uid(), name: "Domain & Security", amount: 249, cycle: "yearly", category: "other", nextDate: addDaysISO(120) }
-]);
-
-const safeParse = (key, fallback) => {
-  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; }
-  catch { return fallback; }
-};
-
-let prefs = safeParse(PREFS_KEY, { lang: "pl", curr: "PLN" });
-let cats  = safeParse(CATS_KEY, defaultCats());
-if (!Array.isArray(cats) || !cats.length) cats = defaultCats();
-
-let items = safeParse(ITEMS_KEY, null);
-if (!Array.isArray(items) || items.length === 0) {
-  items = demoItems();
-  localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
-  localStorage.setItem(SEED_KEY, "1");
-}
-
-let editId = null;
-let pendingDeleteId = null;
-
-const el = {
-  langSelect: document.getElementById("langSelect"),
-  currSelect: document.getElementById("currSelect"),
-  subtitle: document.getElementById("subtitle"),
-  heroLabel: document.getElementById("heroLabel"),
-  heroSub: document.getElementById("heroSub"),
-  nextLabel: document.getElementById("nextLabel"),
-  nextVal: document.getElementById("nextVal"),
-  ringFill: document.getElementById("ringFill"),
-  ringEyebrow: document.getElementById("ringEyebrow"),
-  ringPct: document.getElementById("ringPct"),
-  ringCat: document.getElementById("ringCat"),
-  radarTitle: document.getElementById("radarTitle"),
-  radarSum: document.getElementById("radarSum"),
-  radarHint: document.getElementById("radarHint"),
-  lblMonth: document.getElementById("lblMonth"),
-  lblDay: document.getElementById("lblDay"),
-  lblSoon: document.getElementById("lblSoon"),
-  kpiYear: document.getElementById("kpiYear"),
-  kpiMonth: document.getElementById("kpiMonth"),
-  kpiDay: document.getElementById("kpiDay"),
-  kpiSoon: document.getElementById("kpiSoon"),
-  mixBar: document.getElementById("mixBar"),
-  legend: document.getElementById("legend"),
-  formTitle: document.getElementById("formTitle"),
-  editBadge: document.getElementById("editBadge"),
-  subForm: document.getElementById("subForm"),
-  nameInput: document.getElementById("nameInput"),
-  amountInput: document.getElementById("amountInput"),
-  cycleInput: document.getElementById("cycleInput"),
-  categoryInput: document.getElementById("categoryInput"),
-  dateInput: document.getElementById("dateInput"),
-  submitBtn: document.getElementById("submitBtn"),
-  cancelEditBtn: document.getElementById("cancelEditBtn"),
-  sortBy: document.getElementById("sortBy"),
-  filterCat: document.getElementById("filterCat"),
-  list: document.getElementById("list"),
-  catsModal: document.getElementById("catsModal"),
-  catForm: document.getElementById("catForm"),
-  newCatName: document.getElementById("newCatName"),
-  newCatColor: document.getElementById("newCatColor"),
-  catsList: document.getElementById("catsList"),
-  delModal: document.getElementById("delModal"),
-  delTitle: document.getElementById("delTitle"),
-  delDesc: document.getElementById("delDesc"),
-  delCancel: document.getElementById("delCancel"),
-  delConfirm: document.getElementById("delConfirm")
-};
-
-const TXT = {
-  pl: {
-    subtitle: "Radar kosztów cyklicznych · offline PWA",
-    heroLabel: "Łączne obciążenie roczne",
-    nextLabel: "Najbliższe odnowienie",
-    ringEyebrow: "Dominująca kategoria",
-    radarTitle: "Radar 30 dni",
-    radarHint: "Szacowane płatności w najbliższym miesiącu",
-    lblMonth: "Średnio / mies.",
-    lblDay: "Koszt / dzień",
-    lblSoon: "Odnowienie ≤ 7 dni",
-    formNew: "Nowa subskrypcja",
-    formEdit: "Edycja subskrypcji",
-    editBadge: "Tryb edycji",
-    add: "Dodaj subskrypcję",
-    save: "Zapisz zmiany",
-    cancel: "Anuluj",
-    namePh: "Nazwa (np. Netflix)",
-    amtPh: "Kwota",
-    monthly: "Miesięcznie",
-    yearly: "Rocznie",
-    allCats: "Wszystkie kategorie",
-    sort: [["date","Termin"],["yearDesc","Koszt/rok"],["name","A–Z"]],
-    items: (n) => `${n} ${n === 1 ? "pozycja" : n < 5 ? "pozycje" : "pozycji"}`,
-    catsTitle: "Zarządzanie kategoriami",
-    newCatPh: "Nowa kategoria (np. Zdrowie)",
-    addCat: "Dodaj",
-    delTitle: "Usunąć subskrypcję?",
-    delDesc: (name, amt) => `Czy na pewno chcesz usunąć „${name}” (${amt})? Tej operacji nie cofniesz.`,
-    delCancel: "Anuluj",
-    delConfirm: "Tak, usuń",
-    perYr: "rok",
-    empty: "Brak subskrypcji w tym widoku."
-  },
-  en: {
-    subtitle: "Recurring cost radar · offline PWA",
-    heroLabel: "Total yearly burden",
-    nextLabel: "Next renewal",
-    ringEyebrow: "Top category share",
-    radarTitle: "30-day radar",
-    radarHint: "Estimated renewals in the next 30 days",
-    lblMonth: "Avg / month",
-    lblDay: "Cost / day",
-    lblSoon: "Due ≤ 7 days",
-    formNew: "New subscription",
-    formEdit: "Edit subscription",
-    editBadge: "Editing",
-    add: "Add subscription",
-    save: "Save changes",
-    cancel: "Cancel",
-    namePh: "Name (e.g. Netflix)",
-    amtPh: "Amount",
-    monthly: "Monthly",
-    yearly: "Yearly",
-    allCats: "All categories",
-    sort: [["date","Next date"],["yearDesc","Yearly cost"],["name","A–Z"]],
-    items: (n) => `${n} ${n === 1 ? "item" : "items"}`,
-    catsTitle: "Manage categories",
-    newCatPh: "New category (e.g. Health)",
-    addCat: "Add",
-    delTitle: "Delete item?",
-    delDesc: (name, amt) => `Delete “${name}” (${amt})? This cannot be undone.`,
-    delCancel: "Cancel",
-    delConfirm: "Yes, delete",
-    perYr: "yr",
-    empty: "No subscriptions in this view."
-  }
-};
-
-const catLabel = (c) => prefs.lang === "en" ? (c.nameEn || c.namePl || c.id) : (c.namePl || c.nameEn || c.id);
-const findCat = (id) => cats.find(c => c.id === id) || cats[cats.length - 1] || { id: "other", namePl: "Inne", nameEn: "Other", color: "#fbbf24" };
-
-const saveItems = () => localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
-const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-const saveCats  = () => localStorage.setItem(CATS_KEY, JSON.stringify(cats));
-
-const yearly = (it) => (it.cycle === "yearly" ? Number(it.amount) : Number(it.amount) * 12) || 0;
-const daysUntil = (iso) => Math.ceil((new Date((iso || todayISO()) + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 86400000);
-const fmt = (n) => {
-  try { return new Intl.NumberFormat(prefs.lang === "pl" ? "pl-PL" : "en-US", { style: "currency", currency: prefs.curr }).format(n); }
-  catch { return Number(n).toFixed(2) + " " + prefs.curr; }
-};
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-
-function syncStatic() {
-  const t = TXT[prefs.lang] || TXT.pl;
-  document.documentElement.lang = prefs.lang;
-  el.langSelect.value = prefs.lang; el.currSelect.value = prefs.curr;
-  el.subtitle.textContent = t.subtitle; el.heroLabel.textContent = t.heroLabel; el.nextLabel.textContent = t.nextLabel;
-  el.ringEyebrow.textContent = t.ringEyebrow; el.radarTitle.textContent = t.radarTitle; el.radarHint.textContent = t.radarHint;
-  el.lblMonth.textContent = t.lblMonth; el.lblDay.textContent = t.lblDay; el.lblSoon.textContent = t.lblSoon;
-  el.formTitle.textContent = editId ? t.formEdit : t.formNew;
-  el.editBadge.textContent = t.editBadge; el.editBadge.style.display = editId ? "inline-block" : "none";
-  el.submitBtn.textContent = editId ? t.save : t.add; el.cancelEditBtn.textContent = t.cancel;
-  el.nameInput.placeholder = t.namePh; el.amountInput.placeholder = t.amtPh;
-  el.cycleInput.options[0].textContent = t.monthly; el.cycleInput.options[1].textContent = t.yearly;
-  document.getElementById("catsModalTitle").textContent = t.catsTitle;
-  el.newCatName.placeholder = t.newCatPh; document.getElementById("addCatBtn").textContent = t.addCat;
-  el.delTitle.textContent = t.delTitle; el.delCancel.textContent = t.delCancel; el.delConfirm.textContent = t.delConfirm;
-
-  const prevCat = el.categoryInput.value;
-  el.categoryInput.innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c))}</option>`).join("");
-  el.categoryInput.value = cats.some(c => c.id === prevCat) ? prevCat : cats[0].id;
-
-  const prevFilter = el.filterCat.value || "all";
-  el.filterCat.innerHTML = `<option value="all">${esc(t.allCats)}</option>` +
-    cats.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c))}</option>`).join("");
-  el.filterCat.value = (prevFilter === "all" || cats.some(c => c.id === prevFilter)) ? prevFilter : "all";
-
-  const prevSort = el.sortBy.value || "date";
-  el.sortBy.innerHTML = t.sort.map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-  el.sortBy.value = prevSort;
-}
-
-function renderCatsModal() {
-  el.catsList.innerHTML = cats.map(c => `
-    <div class="cat-row">
-      <div class="row">
-        <input type="color" value="${esc(c.color)}" onchange="updateCatColor('${esc(c.id)}', this.value)" />
-        <strong>${esc(catLabel(c))}</strong>
-      </div>
-      ${cats.length > 1 ? `<button class="danger sm" type="button" onclick="deleteCat('${esc(c.id)}')">Usuń</button>` : `<span class="sub">min. 1</span>`}
-    </div>
-  `).join("");
-}
-
-window.updateCatColor = (id, color) => { cats = cats.map(c => c.id === id ? { ...c, color } : c); saveCats(); render(); };
-window.deleteCat = (id) => {
-  if (cats.length <= 1) return;
-  const fallbackId = cats.find(c => c.id !== id)?.id || "other";
-  items = items.map(it => it.category === id ? { ...it, category: fallbackId } : it);
-  cats = cats.filter(c => c.id !== id);
-  saveCats(); saveItems(); syncStatic(); renderCatsModal(); render();
-};
-window.openCats = () => { renderCatsModal(); el.catsModal.classList.add("open"); };
-window.closeCats = () => { el.catsModal.classList.remove("open"); };
-
-window.askDelete = (id) => {
-  const it = items.find(x => x.id === id);
-  if (!it) return;
-  const t = TXT[prefs.lang] || TXT.pl;
-  pendingDeleteId = id;
-  el.delDesc.textContent = t.delDesc(it.name, fmt(it.amount));
-  el.delModal.classList.add("open");
-};
-window.closeDel = () => { pendingDeleteId = null; el.delModal.classList.remove("open"); };
-
-el.delConfirm.addEventListener("click", () => {
-  if (!pendingDeleteId) return;
-  const id = pendingDeleteId;
-  items = items.filter(x => x.id !== id);
-  if (editId === id) resetForm();
-  saveItems(); closeDel(); render();
-});
-
-function render() {
-  const t = TXT[prefs.lang] || TXT.pl;
-  const totalY = items.reduce((s, x) => s + yearly(x), 0);
-
-  el.kpiYear.textContent = fmt(totalY);
-  el.kpiMonth.textContent = fmt(totalY / 12);
-  el.kpiDay.textContent = fmt(totalY / 365);
-  el.kpiSoon.textContent = items.filter(x => { const d = daysUntil(x.nextDate); return d >= 0 && d <= 7; }).length;
-  el.heroSub.textContent = t.items(items.length);
-
-  const next = [...items].sort((a, b) => (a.nextDate || "").localeCompare(b.nextDate || ""))[0];
-  el.nextVal.textContent = next ? `${next.name} (${daysUntil(next.nextDate)}d)` : "—";
-
-  const mix = cats.map(c => ({ c, val: items.filter(x => x.category === c.id).reduce((s, x) => s + yearly(x), 0) })).filter(m => m.val > 0);
-  const top = [...mix].sort((a, b) => b.val - a.val)[0];
-  const topPct = totalY && top ? Math.round(top.val / totalY * 100) : 0;
-  const circ = 207.3;
-  el.ringFill.style.strokeDashoffset = String(circ - (circ * topPct / 100));
-  el.ringPct.textContent = topPct + "%";
-  el.ringCat.textContent = top ? catLabel(top.c) : "—";
-
-  const sum30 = items.reduce((s, it) => {
-    const d = daysUntil(it.nextDate);
-    return (d >= 0 && d <= 30) ? s + Number(it.amount || 0) : s;
-  }, 0);
-  el.radarSum.textContent = fmt(sum30);
-
-  el.mixBar.innerHTML = totalY ? mix.map(m => `<div style="width:${(m.val / totalY * 100).toFixed(1)}%;background:${esc(m.c.color)}"></div>`).join("") : "";
-  el.legend.innerHTML = mix.map(m => `<span><i class="dot" style="background:${esc(m.c.color)}"></i>${esc(catLabel(m.c))}: <b>${Math.round(m.val / totalY * 100)}%</b></span>`).join("");
-
-  const f = el.filterCat.value;
-  const rows = (f === "all" ? items : items.filter(x => x.category === f)).sort((a, b) => {
-    if (el.sortBy.value === "yearDesc") return yearly(b) - yearly(a);
-    if (el.sortBy.value === "name") return String(a.name).localeCompare(String(b.name), prefs.lang);
-    return String(a.nextDate).localeCompare(String(b.nextDate));
-  });
-
-  if (!rows.length) { el.list.innerHTML = `<div class="card sub">${esc(t.empty)}</div>`; return; }
-
-  el.list.innerHTML = rows.map(it => {
-    const c = findCat(it.category);
-    const d = daysUntil(it.nextDate);
-    const cls = d < 0 ? "overdue" : (d <= 7 ? "soon" : "");
-    return `
-      <div class="item">
-        <div>
-          <div class="row" style="gap:7px">
-            <i class="dot" style="background:${esc(c.color)};margin:0"></i>
-            <strong>${esc(it.name)}</strong>
-            <span class="badge">${esc(catLabel(c))}</span>
-          </div>
-          <div class="sub" style="margin-top:5px">${esc(it.nextDate)} · <span class="badge ${cls}">${d < 0 ? `-${Math.abs(d)}d` : `${d}d`}</span></div>
-        </div>
-        <div class="right">
-          <div style="text-align:right">
-            <strong>${fmt(yearly(it))} / ${t.perYr}</strong>
-            <div class="sub">${fmt(it.amount)} / ${it.cycle === "yearly" ? t.perYr : "m"}</div>
-          </div>
-          <div class="row" style="gap:6px">
-            <button class="ghost sm" type="button" onclick="editItem('${esc(it.id)}')" title="Edit">✎</button>
-            <button class="ghost sm" type="button" onclick="askDelete('${esc(it.id)}')" title="Delete">✕</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-window.editItem = (id) => {
-  const it = items.find(x => x.id === id); if (!it) return;
-  editId = id; el.nameInput.value = it.name || ""; el.amountInput.value = it.amount ?? "";
-  el.cycleInput.value = it.cycle === "yearly" ? "yearly" : "monthly"; syncStatic();
-  el.categoryInput.value = cats.some(c => c.id === it.category) ? it.category : cats[0].id;
-  el.dateInput.value = it.nextDate || todayISO(); el.cancelEditBtn.style.display = "inline-block";
-  document.getElementById("formCard").scrollIntoView({ behavior: "smooth", block: "start" });
-};
-
-function resetForm() { editId = null; el.subForm.reset(); el.dateInput.value = todayISO(); el.cancelEditBtn.style.display = "none"; syncStatic(); }
-
-el.subForm.addEventListener("submit", (e) => {
-  e.preventDefault(); errBox.style.display = "none";
-  const rawName = (el.nameInput.value || "").trim(), amount = parseFloat(el.amountInput.value);
-  const cycle = el.cycleInput.value === "yearly" ? "yearly" : "monthly";
-  const category = el.categoryInput.value || cats[0].id, nextDate = el.dateInput.value || todayISO();
-  if (!rawName || Number.isNaN(amount)) return;
-  if (editId) items = items.map(x => x.id === editId ? { ...x, name: rawName, amount, cycle, category, nextDate } : x);
-  else items.unshift({ id: uid(), name: rawName, amount, cycle, category, nextDate });
-  saveItems(); resetForm(); render();
-});
-
-el.catForm.addEventListener("submit", (e) => {
-  e.preventDefault(); const label = (el.newCatName.value || "").trim(); if (!label) return;
-  const id = "cat_" + Date.now().toString(36);
-  cats.push({ id, namePl: label, nameEn: label, color: el.newCatColor.value || "#ec4899" });
-  saveCats(); el.newCatName.value = ""; el.categoryInput.value = id; syncStatic(); renderCatsModal(); render();
-});
-
-document.getElementById("openCatsBtn").addEventListener("click", openCats);
-el.cancelEditBtn.addEventListener("click", resetForm);
-el.langSelect.addEventListener("change", (e) => { prefs.lang = e.target.value; savePrefs(); syncStatic(); render(); });
-el.currSelect.addEventListener("change", (e) => { prefs.curr = e.target.value; savePrefs(); render(); });
-el.sortBy.addEventListener("change", render); el.filterCat.addEventListener("change", render);
-
-document.getElementById("resetDemoBtn").addEventListener("click", () => { cats = defaultCats(); items = demoItems(); editId = null; saveCats(); saveItems(); resetForm(); render(); });
-document.getElementById("exportJsonBtn").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ cats, items }, null, 2)], { type: "application/json" })); a.download = "subtracker.json"; a.click(); });
-document.getElementById("exportCsvBtn").addEventListener("click", () => {
-  const rows = [["Name","Amount","Cycle","Category","NextDate","Yearly"], ...items.map(x => [x.name, x.amount, x.cycle, catLabel(findCat(x.category)), x.nextDate, yearly(x).toFixed(2)])];
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "subtracker.csv"; a.click();
-});
-document.getElementById("importFile").addEventListener("change", async (e) => {
-  const f = e.target.files?.[0]; if (!f) return;
-  try { const data = JSON.parse(await f.text()); if (Array.isArray(data)) items = data; else if (data && Array.isArray(data.items)) { items = data.items; if (Array.isArray(data.cats) && data.cats.length) { cats = data.cats; saveCats(); } } saveItems(); syncStatic(); render(); }
-  catch (err) { showErr("Import JSON: " + err.message); }
-});
-
-el.dateInput.value = todayISO();
-syncStatic();
-render();
+"use strict";
+const $=id=>document.getElementById(id);
+const KEYS={items:"subtracker_v2_items",cats:"subtracker_v2_categories",prefs:"subtracker_v2_prefs",history:"subtracker_v2_history",initialized:"subtracker_v2_initialized"};
+const defaultCats=[{id:"streaming",name:"Streaming",color:"#22d3ee"},{id:"cloud",name:"Chmura",color:"#818cf8"},{id:"work",name:"Praca / AI",color:"#34d399"},{id:"home",name:"Dom",color:"#fbbf24"},{id:"other",name:"Inne",color:"#f472b6"}];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const parseDate=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d,12)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addCycle=(date,cycle)=>{let d=parseDate(date);if(cycle==="weekly"){d.setDate(d.getDate()+7);return iso(d)}if(cycle==="monthly"){const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}d.setFullYear(d.getFullYear()+1);return iso(d)};
+const daysBetween=(a,b)=>Math.round((parseDate(a)-parseDate(b))/86400000);
+const uid=()=>crypto?.randomUUID?.()||"id_"+Date.now()+"_"+Math.random().toString(36).slice(2);
+const read=(key,fallback)=>{try{const x=JSON.parse(localStorage.getItem(key));return x??fallback}catch{return fallback}};
+let cats=read(KEYS.cats,defaultCats),items=read(KEYS.items,null),history=read(KEYS.history,[]),prefs=read(KEYS.prefs,{currency:"PLN",theme:"dark"});
+if(!Array.isArray(cats)||!cats.length)cats=defaultCats;
+if(!Array.isArray(items)){items=[];if(!localStorage.getItem(KEYS.initialized)){items=demoData();localStorage.setItem(KEYS.initialized,"1")}}
+let editId=null,deleteId=null,view="list",calDate=new Date(),selectedDay=today(),rates={PLN:1},ratesAt=null;
+function demoData(){return [{id:uid(),name:"Streaming Pack",amount:55,currency:"PLN",cycle:"monthly",category:"streaming",nextDate:iso(new Date(Date.now()+4*86400000)),priority:"useful",budget:0},{id:uid(),name:"Cloud Storage",amount:44.99,currency:"PLN",cycle:"monthly",category:"cloud",nextDate:iso(new Date(Date.now()+18*86400000)),priority:"essential",budget:0},{id:uid(),name:"AI Tools",amount:99,currency:"PLN",cycle:"monthly",category:"work",nextDate:today(),priority:"optional",budget:0},{id:uid(),name:"Domain & Security",amount:249,currency:"PLN",cycle:"yearly",category:"other",nextDate:iso(new Date(Date.now()+120*86400000)),priority:"essential",budget:0}]}
+function save(){try{localStorage.setItem(KEYS.items,JSON.stringify(items));localStorage.setItem(KEYS.cats,JSON.stringify(cats));localStorage.setItem(KEYS.prefs,JSON.stringify(prefs));localStorage.setItem(KEYS.history,JSON.stringify(history));$("backupInfo").textContent="Ostatni zapis lokalny: "+new Date().toLocaleString("pl-PL")}catch(e){showError("Nie udało się zapisać danych. Wyeksportuj kopię i zwolnij miejsce w pamięci przeglądarki. "+e.message)}}
+function showError(msg){$("error").textContent=msg;$("error").style.display="block"}
+function clearError(){$("error").style.display="none"}
+function validItem(x){return x&&typeof x==="object"&&typeof x.name==="string"&&x.name.trim().length>0&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&["monthly","yearly","weekly"].includes(x.cycle)&&["PLN","EUR","USD","GBP"].includes(x.currency)&&typeof x.nextDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.nextDate)}
+function normalizedItem(x){return {...x,id:String(x.id||uid()),name:x.name.trim(),amount:Number(x.amount),currency:x.currency||"PLN",cycle:x.cycle||"monthly",category:cats.some(c=>c.id===x.category)?x.category:cats[0].id,priority:["essential","useful","optional"].includes(x.priority)?x.priority:"useful",budget:Math.max(0,Number(x.budget)||0),priceHistory:Array.isArray(x.priceHistory)?x.priceHistory:[]}}
+function currencyFmt(n,currency=prefs.currency){return new Intl.NumberFormat("pl-PL",{style:"currency",currency,maximumFractionDigits:2}).format(n)}
+function cycleFactor(c){return c==="weekly"?52:c==="yearly"?1:12}
+function yearlyOriginal(x){return Number(x.amount)*cycleFactor(x.cycle)}
+function converted(n,from,to=prefs.currency){if(from===to)return n;if(rates[from]&&rates[to])return n*rates[to]/rates[from];return null}
+function money(n,from){const v=converted(n,from);return v===null?`${n.toFixed(2)} ${from}`:currencyFmt(v)}
+function annual(x){return converted(yearlyOriginal(x),x.currency)}
+function monthly(x){return annual(x)===null?null:annual(x)/12}
+function category(id){return cats.find(c=>c.id===id)||cats[0]}
+function syncSelects(){const prev=$("category").value,filter=$("filter").value;$("category").innerHTML=cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");$("category").value=cats.some(c=>c.id===prev)?prev:cats[0].id;$("filter").innerHTML='<option value="all">Wszystkie kategorie</option>'+cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");$("filter").value=cats.some(c=>c.id===filter)?filter:"all"}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function advanceExpired(){let changed=false;const now=today();items=items.map(x=>{let guard=0;while(x.nextDate<now&&guard++<500){x.nextDate=addCycle(x.nextDate,x.cycle);changed=true}return x});if(changed)save()}
+async function loadRates(){try{const r=await fetch("https://api.frankfurter.app/latest?from=PLN&to=EUR,USD,GBP",{cache:"no-store"});if(!r.ok)throw Error("Kursy niedostępne");const j=await r.json();rates={PLN:1,...j.rates};ratesAt=j.date;render();}catch{ $("backupInfo").textContent="Brak dostępu do kursów walut. Pozycje w innej walucie pokazują kwoty źródłowe; pozostałe funkcje działają offline."}}
+function render(){advanceExpired();syncSelects();const vals=items.map(annual),known=vals.filter(v=>v!==null);const total=known.reduce((a,b)=>a+b,0);$("annualTotal").textContent=currencyFmt(total);$("monthlyTotal").textContent=currencyFmt(total/12);$("dailyTotal").textContent=currencyFmt(total/365);$("itemCount").textContent=`${items.length} aktywnych pozycji · ${ratesAt?"kursy z "+ratesAt:"kursy walut: dostępne PLN"}`;
+const sorted=[...items].sort((a,b)=>a.nextDate.localeCompare(b.nextDate));const next=sorted[0];$("nextPayment").textContent=next?next.name:"Brak płatności";$("nextDate").textContent=next?`${next.nextDate} · za ${daysBetween(next.nextDate,today())} dni`:"Dodaj pierwszą subskrypcję";
+const within=(n)=>items.filter(x=>{const d=daysBetween(x.nextDate,today());return d>=0&&d<=n});$("next7").textContent=within(7).length;$("next30").textContent=currencyFmt(within(30).reduce((s,x)=>s+(converted(x.amount,x.currency)||0),0));
+const mix=cats.map(c=>({c,v:items.filter(x=>x.category===c.id).reduce((s,x)=>s+(annual(x)||0),0)})).filter(x=>x.v>0);$("mixBar").innerHTML=mix.map(m=>`<span style="width:${total?m.v/total*100:0}%;background:${esc(m.c.color)}"></span>`).join("");$("legend").innerHTML=mix.map(m=>`<span><i class="dot" style="background:${esc(m.c.color)}"></i>${esc(m.c.name)} ${total?Math.round(m.v/total*100):0}%</span>`).join("");
+renderList();renderInsights();if(view==="calendar")renderCalendar()}
+function renderList(){const f=$("filter").value;let rows=items.filter(x=>f==="all"||x.category===f);rows.sort((a,b)=>$("sort").value==="cost"?(annual(b)||0)-(annual(a)||0):$("sort").value==="name"?a.name.localeCompare(b.name,"pl"):a.nextDate.localeCompare(b.nextDate));$("listView").innerHTML=rows.length?rows.map(x=>{const d=daysBetween(x.nextDate,today()),c=category(x.category),p=x.priority==="optional"?"Opcjonalna":x.priority==="essential"?"Niezbędna":"Przydatna";return `<article class="item"><div><div class="itemTitle"><i class="dot" style="background:${esc(c.color)}"></i><strong>${esc(x.name)}</strong><span class="badge">${esc(c.name)}</span><span class="badge">${p}</span></div><div class="muted" style="margin-top:6px">${x.nextDate} · <span class="badge ${d<=7?"warn":""}">${d===0?"Dzisiaj":d<0?"Zaległa":`za ${d} dni`}</span></div></div><div class="itemRight"><div class="price"><strong>${money(annualOriginal(x),x.currency)} / rok</strong><div class="muted">${money(x.amount,x.currency)} / ${x.cycle==="yearly"?"rok":x.cycle==="weekly"?"tydzień":"miesiąc"}</div></div><div class="row"><button class="secondary small" data-edit="${esc(x.id)}" aria-label="Edytuj ${esc(x.name)}">✎</button><button class="danger small" data-delete="${esc(x.id)}" aria-label="Usuń ${esc(x.name)}">✕</button></div></div></article>`}).join(""):'<div class="card empty">Brak subskrypcji. Dodaj pierwszą pozycję powyżej.</div>'}
+function renderInsights(){const opt=items.filter(x=>x.priority==="optional").reduce((s,x)=>s+(annual(x)||0),0),all=items.filter(x=>x.priority!=="essential").reduce((s,x)=>s+(annual(x)||0),0);$("optionalSaving").textContent=currencyFmt(opt);$("allSaving").textContent=currencyFmt(all);$("simulation").innerHTML=items.map(x=>`<label class="row" style="justify-content:space-between;margin:8px 0"><span><input type="checkbox" class="simulate" data-id="${esc(x.id)}"> ${esc(x.name)}</span><strong>${annual(x)===null?"kurs niedostępny":currencyFmt(annual(x))+"/rok"}</strong></label>`).join("")+'<div class="notice" id="simTotal">Zaznacz pozycje, aby policzyć możliwe oszczędności.</div>';
+$("categoryAnalysis").innerHTML=cats.map(c=>{const v=items.filter(x=>x.category===c.id).reduce((s,x)=>s+(annual(x)||0),0);return v?`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span><i class="dot" style="background:${esc(c.color)}"></i> ${esc(c.name)}</span><b>${currencyFmt(v)}/rok</b></div><progress max="${Math.max(1,items.reduce((s,x)=>s+(annual(x)||0),0))}" value="${v}"></progress></div>`:""}).join("")||'<p class="muted">Brak danych.</p>';
+const monthlyTotal=items.reduce((s,x)=>s+(monthly(x)||0),0),budgets=items.filter(x=>x.budget>0);$("budgetAnalysis").innerHTML=budgets.length?budgets.map(x=>{const m=monthly(x),b=converted(x.budget,x.currency);return `<p>${esc(x.name)}: ${m===null||b===null?"Brak kursu":currencyFmt(m)+" / "+currencyFmt(b)+" limit"} ${m>b?'<span class="badge bad">Przekroczony</span>':'<span class="badge good">W limicie</span>'}</p>`}).join(""):`Łączny szacowany koszt miesięczny: <strong>${currencyFmt(monthlyTotal)}</strong>. Dodaj limit w formularzu, aby monitorować konkretną pozycję.`;
+const h=items.flatMap(x=>(x.priceHistory||[]).map(p=>({name:x.name,...p}))).concat(history.map(p=>p));$("priceHistory").innerHTML=h.length?`<table><thead><tr><th>Usługa</th><th>Data</th><th>Poprzednia cena</th><th>Nowa cena</th></tr></thead><tbody>${h.slice(-30).reverse().map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.date)}</td><td>${esc(p.oldAmount)} ${esc(p.currency)}</td><td>${esc(p.newAmount)} ${esc(p.currency)}</td></tr>`).join("")}</tbody></table>`:'<p class="muted">Historia zmian cen pojawi się po zmianie kwoty istniejącej subskrypcji.</p>'}
+function renderCalendar(){const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();$("monthLabel").textContent=first.toLocaleDateString("pl-PL",{month:"long",year:"numeric"});let html=["Pn","Wt","Śr","Cz","Pt","So","Nd"].map(x=>`<div class="dayName">${x}</div>`).join("");for(let i=0;i<offset;i++)html+='<div class="day dim"></div>';for(let d=1;d<=days;d++){const date=iso(new Date(y,m,d)),due=items.filter(x=>x.nextDate===date),sum=due.reduce((s,x)=>s+(converted(x.amount,x.currency)||0),0);html+=`<button class="day ${date===today()?"today":""} ${date===selectedDay?"selected":""}" data-day="${date}"><strong>${d}</strong>${due.length?`<div class="dayTotal">${currencyFmt(sum)}</div><small>${due.length} płatn.</small>`:""}</button>`} $("calendar").innerHTML=html;showDay(selectedDay)}
+function showDay(date){selectedDay=date;const due=items.filter(x=>x.nextDate===date);$("dayDetails").innerHTML=`<strong>${date}</strong><br>${due.length?due.map(x=>`${esc(x.name)} — ${money(x.amount,x.currency)}`).join("<br>"):"Brak zaplanowanych płatności."}`}
+function setView(v){view=v;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("listView").hidden=v!=="list";$("calendarView").hidden=v!=="calendar";$("insightsView").hidden=v!=="insights";if(v==="calendar")renderCalendar()}
+function resetForm(){editId=null;$("subForm").reset();$("date").value=today();$("itemCurrency").value=prefs.currency;$("formHeading").textContent="Dodaj subskrypcję";$("saveBtn").textContent="Dodaj subskrypcję";$("editingBadge").hidden=true;$("cancelEdit").hidden=true}
+function edit(id){const x=items.find(a=>a.id===id);if(!x)return;editId=id;for(const [field,key] of [["name","name"],["amount","amount"],["cycle","cycle"],["category","category"],["date","nextDate"],["priority","priority"],["itemCurrency","currency"],["budget","budget"]])$(field).value=x[key]??"";$("formHeading").textContent="Edytuj subskrypcję";$("saveBtn").textContent="Zapisz zmiany";$("editingBadge").hidden=false;$("cancelEdit").hidden=false;$("formHeading").scrollIntoView({behavior:"smooth",block:"center"})}
+$("subForm").addEventListener("submit",e=>{e.preventDefault();clearError();const name=$("name").value.trim(),amount=Number($("amount").value),nextDate=$("date").value;if(!name||!Number.isFinite(amount)||amount<=0||!nextDate){showError("Sprawdź nazwę, kwotę i datę płatności.");return}const data={name,amount,currency:$("itemCurrency").value,cycle:$("cycle").value,category:$("category").value,nextDate,priority:$("priority").value,budget:Number($("budget").value)||0};if(editId){items=items.map(x=>{if(x.id!==editId)return x;const old={...x};if(old.amount!==amount||old.currency!==data.currency){const p={date:today(),oldAmount:old.amount,newAmount:amount,currency:data.currency};history.push({name:old.name,...p});data.priceHistory=[...(old.priceHistory||[]),p]}else data.priceHistory=old.priceHistory||[];return {...old,...data}})}else items.unshift({id:uid(),...data,priceHistory:[]});save();resetForm();render()});
+$("listView").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(ed)edit(ed.dataset.edit);if(del)askDelete(del.dataset.delete)});
+function askDelete(id){deleteId=id;$("confirmText").textContent="Czy na pewno usunąć tę subskrypcję?";$("confirmModal").classList.add("open");$("confirmYes").focus()}
+$("confirmCancel").onclick=()=>{$("confirmModal").classList.remove("open");deleteId=null};$("confirmYes").onclick=()=>{if(deleteId){items=items.filter(x=>x.id!==deleteId);save();if(editId===deleteId)resetForm();render()}$("confirmCancel").click()};
+$("cancelEdit").onclick=resetForm;
+$("currency").value=prefs.currency;$("currency").onchange=e=>{prefs.currency=e.target.value;save();render()};
+$("themeBtn").onclick=()=>{document.body.classList.toggle("light");prefs.theme=document.body.classList.contains("light")?"light":"dark";$("themeBtn").textContent=prefs.theme==="light"?"🌙 Ciemny":"☀ Jasny";save()};if(prefs.theme==="light")document.body.classList.add("light");$("themeBtn").textContent=prefs.theme==="light"?"🌙 Ciemny":"☀ Jasny";
+$("filter").onchange=renderList;$("sort").onchange=renderList;
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$("prevMonth").onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};$("nextMonth").onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
+$("calendar").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b){selectedDay=b.dataset.day;renderCalendar()}});
+$("categoriesBtn").onclick=()=>{$("catsModal").classList.add("open");renderCats()};$("closeCats").onclick=()=>$("catsModal").classList.remove("open");
+function renderCats(){$("catsList").innerHTML=cats.map(c=>`<div class="catrow"><span><i class="dot" style="background:${esc(c.color)}"></i> ${esc(c.name)}</span><span class="row"><input type="color" value="${esc(c.color)}" data-color="${esc(c.id)}" aria-label="Kolor kategorii"><button class="danger small" data-catdel="${esc(c.id)}" ${cats.length===1?"disabled":""}>Usuń</button></span></div>`).join("")}
+$("catForm").onsubmit=e=>{e.preventDefault();const name=$("catName").value.trim();if(!name)return;cats.push({id:uid(),name,color:$("catColor").value});$("catName").value="";save();syncSelects();renderCats();render()};
+$("catsList").addEventListener("change",e=>{const id=e.target.dataset.color;if(id){cats=cats.map(c=>c.id===id?{...c,color:e.target.value}:c);save();renderCats();render()}});
+$("catsList").addEventListener("click",e=>{const id=e.target.dataset.catdel;if(!id||cats.length<=1)return;const fallback=cats.find(c=>c.id!==id);items=items.map(x=>x.category===id?{...x,category:fallback.id}:x);cats=cats.filter(c=>c.id!==id);save();syncSelects();renderCats();render()});
+$("simulation").addEventListener("change",e=>{if(!e.target.matches(".simulate"))return;const sum=[...document.querySelectorAll(".simulate:checked")].reduce((s,b)=>{const x=items.find(i=>i.id===b.dataset.id);return s+(x?annual(x)||0:0)},0);$("simTotal").textContent="Potencjalna oszczędność: "+currencyFmt(sum)+" rocznie ("+currencyFmt(sum/12)+" miesięcznie)."});
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("exportJson").onclick=()=>download("subtracker-backup.json",JSON.stringify({version:2,exportedAt:new Date().toISOString(),items,cats,prefs,history},null,2),"application/json");
+$("exportCsv").onclick=()=>{const rows=[["Nazwa","Kwota","Waluta","Cykl","Kategoria","Następna płatność","Priorytet","Koszt roczny"] ,...items.map(x=>[x.name,x.amount,x.currency,x.cycle,category(x.category).name,x.nextDate,x.priority,yearlyOriginal(x)])];const csv="\uFEFF"+rows.map(r=>r.map(v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(";")).join("\r\n");download("subtracker.csv",csv,"text/csv;charset=utf-8")};
+$("importFile").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());const imported=Array.isArray(d)?d:d.items;if(!Array.isArray(imported)||!imported.every(validItem))throw Error("Plik nie zawiera poprawnej listy subskrypcji.");if(!confirm(`Import zastąpi obecne ${items.length} pozycji. Kontynuować?`))return;const newCats=Array.isArray(d.cats)&&d.cats.length?d.cats.filter(c=>c&&typeof c.id==="string"&&typeof c.name==="string"&&/^#[0-9a-f]{6}$/i.test(c.color)):cats;if(!newCats.length)throw Error("Brak poprawnych kategorii.");cats=newCats;items=imported.map(normalizedItem);if(Array.isArray(d.history))history=d.history.filter(p=>p&&typeof p.name==="string");save();resetForm();render();}catch(err){showError("Import nie powiódł się: "+err.message)}finally{e.target.value=""}};
+$("demoBtn").onclick=()=>{if(!confirm("Załadować przykładowe dane? Obecna lista zostanie zastąpiona."))return;cats=defaultCats;items=demoData();history=[];save();resetForm();render()};
+$("clearBtn").onclick=()=>{if(!confirm("Usunąć wszystkie subskrypcje i historię? Tej operacji nie można cofnąć. Zalecamy wcześniejszy eksport kopii."))return;items=[];history=[];save();resetForm();render()};
+$("notifyBtn").onclick=async()=>{if(!("Notification"in window)){showError("Ta przeglądarka nie obsługuje powiadomień.");return}const p=await Notification.requestPermission();if(p==="granted"){checkNotifications();$("notifyBtn").textContent="Przypomnienia włączone"}else showError("Nie przyznano uprawnienia do powiadomień.")};
+function checkNotifications(){if(!("Notification"in window)||Notification.permission!=="granted")return;const sent=read("subtracker_v2_notified",{}),now=today();items.forEach(x=>{const d=daysBetween(x.nextDate,now);if(d>=0&&d<=3){const key=x.id+"_"+x.nextDate;if(!sent[key]){new Notification("SubTracker – zbliża się płatność",{body:`${x.name}: ${money(x.amount,x.currency)} · ${d===0?"dzisiaj":`za ${d} dni`}`});sent[key]=1}}});localStorage.setItem("subtracker_v2_notified",JSON.stringify(sent))}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("catsModal").classList.remove("open");$("confirmCancel").click()}});
+window.addEventListener("error",e=>showError(e.message));window.addEventListener("unhandledrejection",e=>showError(String(e.reason||e)));
+$("date").value=today();if(!localStorage.getItem(KEYS.initialized))localStorage.setItem(KEYS.initialized,"1");render();loadRates();checkNotifications();
 </script>
 </body>
 </html>
