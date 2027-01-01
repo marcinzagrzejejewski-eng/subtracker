@@ -68,7 +68,6 @@
       animation: fadeUp .35s ease both;
     }
 
-    /* HERO */
     .hero {
       position: relative; overflow: hidden;
       background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(129, 140, 248, 0.14) 52%, rgba(11, 18, 35, 0.94));
@@ -84,7 +83,6 @@
     .next-pill .v { font-weight: 750; color: #fde68a; margin-top: 3px; font-size: .98rem; display: flex; align-items: center; gap: 8px; }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); animation: pulseDot 1.8s ease-in-out infinite; flex: 0 0 auto; }
 
-    /* ANIMATED RING DASHBOARD */
     .pulse-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 14px; }
     @media (max-width: 640px) { .pulse-grid { grid-template-columns: 1fr; } }
     .ring-card {
@@ -188,7 +186,6 @@
   <header class="header">
     <div class="brand">
       <div class="app-icon" aria-hidden="true">
-        <!-- Nowe logo: Cycle Radar -->
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="12" r="8.2" stroke="url(#logoGrad)" stroke-width="2.2" stroke-dasharray="40 14" stroke-linecap="round"/>
           <circle cx="12" cy="12" r="3.1" fill="#34d399"/>
@@ -234,7 +231,6 @@
       </div>
     </div>
 
-    <!-- DODATKOWY ANIMOWANY DASHBOARD -->
     <div class="pulse-grid">
       <div class="ring-card">
         <svg class="ring-svg" viewBox="0 0 84 84">
@@ -248,7 +244,7 @@
           <circle class="ring-fill" id="ringFill" cx="42" cy="42" r="33" stroke-dasharray="207.3" stroke-dashoffset="207.3"/>
         </svg>
         <div>
-          <div class="eyebrow" id="ringEyebrow">Udział największej kategorii</div>
+          <div class="eyebrow" id="ringEyebrow">Dominująca kategoria</div>
           <div style="font-size:1.35rem;font-weight:800;margin-top:2px" id="ringPct">0%</div>
           <div class="sub" id="ringCat">—</div>
         </div>
@@ -314,7 +310,6 @@
   <div class="list" id="list"></div>
 </div>
 
-<!-- CATEGORIES MODAL -->
 <div class="modal-bg" id="catsModal" onclick="if(event.target===this)closeCats()">
   <div class="card modal">
     <div class="form-head" style="margin:0">
@@ -330,7 +325,6 @@
   </div>
 </div>
 
-<!-- DELETE CONFIRM MODAL -->
 <div class="modal-bg" id="delModal" onclick="if(event.target===this)closeDel()">
   <div class="card modal">
     <h3 style="margin:0" id="delTitle">Usunąć subskrypcję?</h3>
@@ -348,9 +342,10 @@ const showErr = (msg) => { errBox.style.display = "block"; errBox.textContent = 
 window.addEventListener("error", (e) => showErr(e.message));
 window.addEventListener("unhandledrejection", (e) => showErr(String(e.reason || e)));
 
-const ITEMS_KEY = "subtracker_items_v6";
-const PREFS_KEY = "subtracker_prefs_v6";
-const CATS_KEY  = "subtracker_cats_v6";
+const ITEMS_KEY = "subtracker_items_v7";
+const PREFS_KEY = "subtracker_prefs_v7";
+const CATS_KEY  = "subtracker_cats_v7";
+const SEED_KEY  = "subtracker_seeded_v7";
 
 const defaultCats = () => ([
   { id: "streaming", namePl: "Streaming", nameEn: "Streaming", color: "#22d3ee" },
@@ -359,82 +354,14 @@ const defaultCats = () => ([
   { id: "other",     namePl: "Inne / Dom",nameEn: "Other",     color: "#fbbf24" }
 ]);
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const addDaysISO = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+const todayISO = () => addDaysISO(0);
 const uid = () => (crypto && crypto.randomUUID ? crypto.randomUUID() : "id_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
 
 const demoItems = () => ([
-  { id: uid(), name: "Streaming Pack", amount: 55, cycle: "monthly", category: "streaming", nextDate: todayISO() },
-  { id: uid(), name: "Cloud Storage", amount: 44.99, cycle: "monthly", category: "cloud", nextDate: todayISO() },
-  { id: uid(), name: "AI Tools", amount: 99, cycle: "monthly", category: "work", nextDate: todayISO() }
-]);
-
-const safeParse = (key, fallback) => {
-  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; }
-  catch { return fallback; }
-};
-
-let prefs = safeParse(PREFS_KEY, { lang: "pl", curr: "PLN" });
-let cats  = safeParse(CATS_KEY, defaultCats());
-if (!Array.isArray(cats) || !cats.length) cats = defaultCats();
-let items = safeParse(ITEMS_KEY, null);
-if (!Array.isArray(items)) items = demoItems();
-let editId = null;
-let pendingDeleteId = null;
-
-const el = {
-  langSelect: document.getElementById("langSelect"),
-  currSelect: document.getElementById("currSelect"),
-  subtitle: document.getElementById("subtitle"),
-  heroLabel: document.getElementById("heroLabel"),
-  heroSub: document.getElementById("heroSub"),
-  nextLabel: document.getElementById("nextLabel"),
-  nextVal: document.getElementById("nextVal"),
-  ringFill: document.getElementById("ringFill"),
-  ringEyebrow: document.getElementById("ringEyebrow"),
-  ringPct: document.getElementById("ringPct"),
-  ringCat: document.getElementById("ringCat"),
-  radarTitle: document.getElementById("radarTitle"),
-  radarSum: document.getElementById("radarSum"),
-  radarHint: document.getElementById("radarHint"),
-  lblMonth: document.getElementById("lblMonth"),
-  lblDay: document.getElementById("lblDay"),
-  lblSoon: document.getElementById("lblSoon"),
-  kpiYear: document.getElementById("kpiYear"),
-  kpiMonth: document.getElementById("kpiMonth"),
-  kpiDay: document.getElementById("kpiDay"),
-  kpiSoon: document.getElementById("kpiSoon"),
-  mixBar: document.getElementById("mixBar"),
-  legend: document.getElementById("legend"),
-  formTitle: document.getElementById("formTitle"),
-  editBadge: document.getElementById("editBadge"),
-  subForm: document.getElementById("subForm"),
-  nameInput: document.getElementById("nameInput"),
-  amountInput: document.getElementById("amountInput"),
-  cycleInput: document.getElementById("cycleInput"),
-  categoryInput: document.getElementById("categoryInput"),
-  dateInput: document.getElementById("dateInput"),
-  submitBtn: document.getElementById("submitBtn"),
-  cancelEditBtn: document.getElementById("cancelEditBtn"),
-  sortBy: document.getElementById("sortBy"),
-  filterCat: document.getElementById("filterCat"),
-  list: document.getElementById("list"),
-  catsModal: document.getElementById("catsModal"),
-  catForm: document.getElementById("catForm"),
-  newCatName: document.getElementById("newCatName"),
-  newCatColor: document.getElementById("newCatColor"),
-  catsList: document.getElementById("catsList"),
-  delModal: document.getElementById("delModal"),
-  delTitle: document.getElementById("delTitle"),
-  delDesc: document.getElementById("delDesc"),
-  delCancel: document.getElementById("delCancel"),
-  delConfirm: document.getElementById("delConfirm")
-};
-
-const TXT = {
-  pl: {
-    subtitle: "Radar kosztów cyklicznych · offline PWA",
-    heroLabel: "Łączne obciążenie roczne",
-    nextLabel: "Najbliższe odnowienie",
-    ringEyebrow: "Dominująca kategoria",
-    radarTitle: "Radar 30 dni",
-    radarHint: "Szacowane
+  { id: uid(), name: "Streaming Pack", amount: 55, cycle: "monthly", category: "streaming", nextDate: addDaysISO(4) },
+  { id: uid(), name: "Cloud Storage", amount: 
