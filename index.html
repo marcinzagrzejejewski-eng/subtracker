@@ -2,9 +2,15 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <title>SubTracker — Licznik subskrypcji</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SubTracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>SubTracker</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -19,32 +25,40 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .sub { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sub { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+    .controls-top { display: flex; gap: 8px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
     .kpi-label { font-size: .78rem; color: var(--muted); }
     .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
-    form { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; }
-    @media (max-width: 640px) { form { grid-template-columns: 1fr 1fr; } form button { grid-column: 1 / -1; } }
+    form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 600px) { form { grid-template-columns: 1fr 1fr; } }
+    .full { grid-column: 1 / -1; }
+    .form-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
     input, select, button {
       background: #0b1224; color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px 12px; font-size: .92rem;
     }
     button { background: var(--accent); color: #06121f; font-weight: 700; border: 0; cursor: pointer; }
     button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
+    button.sm { padding: 6px 9px; font-size: .8rem; border-radius: 8px; }
     .list { display: grid; gap: 8px; }
     .item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
     }
-    .item-title { font-weight: 600; }
-    .item-meta { font-size: .82rem; color: var(--muted); margin-top: 2px; }
-    .badge { font-size: .75rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); }
-    .soon { color: var(--warn); border-color: rgba(245,158,11,.35); }
+    @media (max-width: 560px) { .item { flex-direction: column; align-items: flex-start; } .right { width: 100%; justify-content: space-between; } }
+    .item-title { font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-meta { font-size: .82rem; color: var(--muted); margin-top: 4px; }
+    .badge { font-size: .74rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .soon { color: var(--warn); border-color: rgba(245,158,11,.4); }
+    .overdue { color: var(--danger); border-color: rgba(239,68,68,.4); }
     .right { text-align: right; display: flex; align-items: center; gap: 10px; }
+    .actions { display: flex; gap: 6px; }
     .price { font-weight: 700; white-space: nowrap; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -52,40 +66,57 @@
 </head>
 <body>
   <div class="wrap">
-    <div>
-      <h1>SubTracker</h1>
-      <div class="sub">Koszt miesięczny, roczny i najbliższe odnowienia (dane lokalnie w przeglądarce)</div>
+    <div class="header">
+      <div>
+        <h1>SubTracker</h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+      <div class="controls-top">
+        <select id="langSelect" aria-label="Language">
+          <option value="pl">PL</option>
+          <option value="en">EN</option>
+        </select>
+        <select id="currSelect" aria-label="Currency">
+          <option value="PLN">PLN (zł)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+      </div>
     </div>
 
     <div class="grid">
-      <div class="card"><div class="kpi-label">Miesięcznie (szac.)</div><div class="kpi-val" id="kpiMonth">0,00 zł</div></div>
-      <div class="card"><div class="kpi-label">Rocznie</div><div class="kpi-val" id="kpiYear">0,00 zł</div></div>
-      <div class="card"><div class="kpi-label">Odnowienie ≤ 7 dni</div><div class="kpi-val" id="kpiSoon">0</div></div>
+      <div class="card"><div class="kpi-label" id="lblMonth"></div><div class="kpi-val" id="kpiMonth">0</div></div>
+      <div class="card"><div class="kpi-label" id="lblYear"></div><div class="kpi-val" id="kpiYear">0</div></div>
+      <div class="card"><div class="kpi-label" id="lblSoon"></div><div class="kpi-val" id="kpiSoon">0</div></div>
     </div>
 
     <div class="card">
       <form id="subForm">
-        <input id="name" placeholder="Nazwa (np. Netflix, iCloud)" required />
-        <input id="amount" type="number" step="0.01" min="0" placeholder="Kwota" required />
+        <input id="name" required />
+        <input id="amount" type="number" step="0.01" min="0" required />
         <select id="cycle">
-          <option value="monthly">Miesięcznie</option>
-          <option value="yearly">Rocznie</option>
+          <option value="monthly"></option>
+          <option value="yearly"></option>
         </select>
+        <select id="category"></select>
         <input id="nextDate" type="date" required />
-        <button type="submit">Dodaj</button>
+        <div class="form-actions">
+          <button type="submit" id="submitBtn"></button>
+          <button type="button" class="ghost" id="cancelEditBtn" style="display:none;"></button>
+        </div>
       </form>
     </div>
 
     <div class="toolbar">
-      <select id="sortBy">
-        <option value="date">Sortuj: najbliższe odnowienie</option>
-        <option value="yearDesc">Sortuj: najwyższy koszt roczny</option>
-        <option value="name">Sortuj: nazwa A–Z</option>
-      </select>
       <div class="row">
-        <button class="ghost" id="exportBtn" type="button">Eksport JSON</button>
-        <label class="ghost" style="padding:10px 12px;border-radius:10px;cursor:pointer;">
-          Import JSON <input id="importFile" type="file" accept="application/json" hidden />
+        <select id="sortBy"></select>
+        <select id="filterCat"></select>
+      </div>
+      <div class="row">
+        <button class="ghost" id="exportBtn" type="button"></button>
+        <label class="ghost" style="padding:10px 12px;border-radius:10px;cursor:pointer;" id="importLabel">
+          <span id="importTxt"></span> <input id="importFile" type="file" accept="application/json" hidden />
         </label>
       </div>
     </div>
@@ -94,24 +125,129 @@
   </div>
 
   <script>
-    const KEY = "subtracker_items_v1";
-    const fmt = (n) => n.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
-    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const KEY = "subtracker_items_v2";
+    const PREFS_KEY = "subtracker_prefs_v1";
 
+    const I18N = {
+      pl: {
+        subtitle: "Koszt miesięczny, roczny i przypomnienia o odnowieniach (offline PWA)",
+        lblMonth: "Miesięcznie (szac.)",
+        lblYear: "Rocznie",
+        lblSoon: "Odnowienie ≤ 7 dni",
+        namePh: "Nazwa (np. Netflix, iCloud)",
+        amtPh: "Kwota",
+        monthly: "Miesięcznie",
+        yearly: "Rocznie",
+        add: "Dodaj subskrypcję",
+        save: "Zapisz zmiany",
+        cancel: "Anuluj",
+        sortDate: "Sortuj: najbliższe odnowienie",
+        sortYear: "Sortuj: najwyższy koszt roczny",
+        sortName: "Sortuj: nazwa A–Z",
+        allCats: "Wszystkie kategorie",
+        export: "Eksport JSON",
+        import: "Import JSON",
+        empty: "Brak subskrypcji w tym widoku.",
+        perYear: "rok",
+        perMonth: "mies.",
+        renew: "odnowienie",
+        today: "dziś",
+        overdue: (d) => `po terminie (${d}d)`,
+        inDays: (d) => `za ${d}d`,
+        icsBtn: "Kalendarz",
+        cats: { streaming: "Streaming", cloud: "Chmura", work: "Praca / AI", other: "Inne / Dom" }
+      },
+      en: {
+        subtitle: "Monthly & yearly cost and renewal reminders (offline PWA)",
+        lblMonth: "Monthly (est.)",
+        lblYear: "Yearly",
+        lblSoon: "Renewing ≤ 7 days",
+        namePh: "Name (e.g. Netflix, iCloud)",
+        amtPh: "Amount",
+        monthly: "Monthly",
+        yearly: "Yearly",
+        add: "Add subscription",
+        save: "Save changes",
+        cancel: "Cancel",
+        sortDate: "Sort: next renewal",
+        sortYear: "Sort: highest yearly cost",
+        sortName: "Sort: name A–Z",
+        allCats: "All categories",
+        export: "Export JSON",
+        import: "Import JSON",
+        empty: "No subscriptions in this view.",
+        perYear: "yr",
+        perMonth: "mo",
+        renew: "renews",
+        today: "today",
+        overdue: (d) => `overdue (${d}d)`,
+        inDays: (d) => `in ${d}d`,
+        icsBtn: "Calendar",
+        cats: { streaming: "Streaming", cloud: "Cloud", work: "Work / AI", other: "Home / Other" }
+      }
+    };
+
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || { lang: "pl", curr: "PLN" };
     let items = JSON.parse(localStorage.getItem(KEY) || "null") || [
-      { id: crypto.randomUUID(), name: "Chmura (np. iCloud/Drive)", amount: 44.99, cycle: "monthly", nextDate: todayISO() },
-      { id: crypto.randomUUID(), name: "Antywirus / VPN", amount: 199, cycle: "yearly", nextDate: todayISO() }
+      { id: crypto.randomUUID(), name: "iCloud / Google Drive", amount: 44.99, cycle: "monthly", category: "cloud", nextDate: todayISO() },
+      { id: crypto.randomUUID(), name: "VPN / Antivirus", amount: 199, cycle: "yearly", category: "other", nextDate: todayISO() }
     ];
+    let editingId = null;
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+    const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    const fmt = (n) => new Intl.NumberFormat(prefs.lang === "pl" ? "pl-PL" : "en-US", { style: "currency", currency: prefs.curr }).format(n);
     const daysUntil = (iso) => Math.ceil((new Date(iso + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 86400000);
     const yearlyCost = (it) => it.cycle === "yearly" ? it.amount : it.amount * 12;
 
+    function applyStaticText() {
+      const t = I18N[prefs.lang];
+      document.documentElement.lang = prefs.lang;
+      document.getElementById("langSelect").value = prefs.lang;
+      document.getElementById("currSelect").value = prefs.curr;
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("lblMonth").textContent = t.lblMonth;
+      document.getElementById("lblYear").textContent = t.lblYear;
+      document.getElementById("lblSoon").textContent = t.lblSoon;
+      document.getElementById("name").placeholder = t.namePh;
+      document.getElementById("amount").placeholder = t.amtPh;
+      document.getElementById("cycle").options[0].textContent = t.monthly;
+      document.getElementById("cycle").options[1].textContent = t.yearly;
+      document.getElementById("submitBtn").textContent = editingId ? t.save : t.add;
+      document.getElementById("cancelEditBtn").textContent = t.cancel;
+      document.getElementById("exportBtn").textContent = t.export;
+      document.getElementById("importTxt").textContent = t.import;
+
+      const catSel = document.getElementById("category");
+      const prevCat = catSel.value || "streaming";
+      catSel.innerHTML = Object.entries(t.cats).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+      catSel.value = prevCat;
+
+      const filterCat = document.getElementById("filterCat");
+      const prevFilter = filterCat.value || "all";
+      filterCat.innerHTML = `<option value="all">${t.allCats}</option>` +
+        Object.entries(t.cats).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+      filterCat.value = prevFilter;
+
+      const sortBy = document.getElementById("sortBy");
+      const prevSort = sortBy.value || "date";
+      sortBy.innerHTML = `
+        <option value="date">${t.sortDate}</option>
+        <option value="yearDesc">${t.sortYear}</option>
+        <option value="name">${t.sortName}</option>`;
+      sortBy.value = prevSort;
+    }
+
     function render() {
+      const t = I18N[prefs.lang];
       const sortBy = document.getElementById("sortBy").value;
-      const sorted = [...items].sort((a, b) => {
+      const filterCat = document.getElementById("filterCat").value;
+
+      const filtered = filterCat === "all" ? items : items.filter(it => (it.category || "other") === filterCat);
+      const sorted = [...filtered].sort((a, b) => {
         if (sortBy === "yearDesc") return yearlyCost(b) - yearlyCost(a);
-        if (sortBy === "name") return a.name.localeCompare(b.name, "pl");
+        if (sortBy === "name") return a.name.localeCompare(b.name, prefs.lang);
         return a.nextDate.localeCompare(b.nextDate);
       });
 
@@ -125,43 +261,115 @@
       const list = document.getElementById("list");
       list.innerHTML = sorted.map(it => {
         const d = daysUntil(it.nextDate);
-        const tag = d < 0 ? `po terminie (${Math.abs(d)}d)` : d === 0 ? "dziś" : `za ${d}d`;
-        const soonCls = (d >= 0 && d <= 7) ? "soon" : "";
+        const tag = d < 0 ? t.overdue(Math.abs(d)) : d === 0 ? t.today : t.inDays(d);
+        const cls = d < 0 ? "overdue" : (d <= 7 ? "soon" : "");
+        const catLabel = t.cats[it.category] || t.cats.other;
         return `
           <div class="item">
             <div>
-              <div class="item-title">${it.name.replace(/</g, "&lt;")}</div>
+              <div class="item-title">
+                <span>${it.name.replace(/</g, "&lt;")}</span>
+                <span class="badge">${catLabel}</span>
+              </div>
               <div class="item-meta">
-                ${it.cycle === "yearly" ? "Rocznie" : "Miesięcznie"} · odnowienie: ${it.nextDate}
-                <span class="badge ${soonCls}">${tag}</span>
+                ${it.cycle === "yearly" ? t.yearly : t.monthly} · ${t.renew}: ${it.nextDate}
+                <span class="badge ${cls}">${tag}</span>
               </div>
             </div>
             <div class="right">
               <div>
-                <div class="price">${fmt(yearlyCost(it))} / rok</div>
-                <div class="item-meta">${fmt(it.amount)} / ${it.cycle === "yearly" ? "rok" : "mies."}</div>
+                <div class="price">${fmt(yearlyCost(it))} / ${t.perYear}</div>
+                <div class="item-meta">${fmt(it.amount)} / ${it.cycle === "yearly" ? t.perYear : t.perMonth}</div>
               </div>
-              <button class="ghost" onclick="removeItem('${it.id}')" title="Usuń">✕</button>
+              <div class="actions">
+                <button class="ghost sm" onclick="downloadICS('${it.id}')" title="${t.icsBtn}">📅</button>
+                <button class="ghost sm" onclick="editItem('${it.id}')" title="Edit">✎</button>
+                <button class="ghost sm" onclick="removeItem('${it.id}')" title="Delete">✕</button>
+              </div>
             </div>
           </div>`;
-      }).join("") || `<div class="card sub">Brak subskrypcji. Dodaj pierwszą powyżej.</div>`;
+      }).join("") || `<div class="card sub">${t.empty}</div>`;
     }
 
-    window.removeItem = (id) => { items = items.filter(x => x.id !== id); save(); render(); };
+    window.removeItem = (id) => {
+      items = items.filter(x => x.id !== id);
+      if (editingId === id) resetForm();
+      save(); render();
+    };
+
+    window.editItem = (id) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      editingId = id;
+      document.getElementById("name").value = it.name;
+      document.getElementById("amount").value = it.amount;
+      document.getElementById("cycle").value = it.cycle;
+      document.getElementById("category").value = it.category || "other";
+      document.getElementById("nextDate").value = it.nextDate;
+      document.getElementById("submitBtn").textContent = I18N[prefs.lang].save;
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.downloadICS = (id) => {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      const dt = it.nextDate.replace(/-/g, "");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//SubTracker//PWA//EN",
+        "BEGIN:VEVENT",
+        `UID:${it.id}@subtracker`,
+        `DTSTAMP:${dt}T090000Z`,
+        `DTSTART;VALUE=DATE:${dt}`,
+        `SUMMARY:Renewal: ${it.name} (${fmt(it.amount)})`,
+        "BEGIN:VALARM",
+        "TRIGGER:-P1D",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:Upcoming renewal: ${it.name}`,
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `subtracker-${it.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.ics`;
+      a.click();
+    };
+
+    function resetForm() {
+      editingId = null;
+      document.getElementById("subForm").reset();
+      document.getElementById("nextDate").value = todayISO();
+      document.getElementById("submitBtn").textContent = I18N[prefs.lang].add;
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
 
     document.getElementById("subForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("name").value.trim();
       const amount = parseFloat(document.getElementById("amount").value);
       const cycle = document.getElementById("cycle").value;
+      const category = document.getElementById("category").value;
       const nextDate = document.getElementById("nextDate").value;
       if (!name || isNaN(amount) || !nextDate) return;
-      items.push({ id: crypto.randomUUID(), name, amount, cycle, nextDate });
-      save(); render(); e.target.reset();
-      document.getElementById("nextDate").value = todayISO();
+
+      if (editingId) {
+        items = items.map(x => x.id === editingId ? { ...x, name, amount, cycle, category, nextDate } : x);
+      } else {
+        items.push({ id: crypto.randomUUID(), name, amount, cycle, category, nextDate });
+      }
+      save(); resetForm(); render();
     });
 
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
     document.getElementById("sortBy").addEventListener("change", render);
+    document.getElementById("filterCat").addEventListener("change", render);
+    document.getElementById("langSelect").addEventListener("change", (e) => { prefs.lang = e.target.value; savePrefs(); applyStaticText(); render(); });
+    document.getElementById("currSelect").addEventListener("change", (e) => { prefs.curr = e.target.value; savePrefs(); render(); });
+
     document.getElementById("exportBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker-backup.json"; a.click();
@@ -172,8 +380,13 @@
       if (Array.isArray(data)) { items = data; save(); render(); }
     });
 
+    applyStaticText();
     document.getElementById("nextDate").value = todayISO();
     render();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
