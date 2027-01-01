@@ -14,9 +14,7 @@
   <style>
     :root {
       --bg: #060a14;
-      --surface: #0e1629;
       --card: rgba(18, 28, 52, 0.88);
-      --card-hi: rgba(30, 45, 82, 0.72);
       --muted: #94a3b8;
       --text: #f8fafc;
       --accent: #22d3ee;
@@ -29,10 +27,7 @@
     }
     * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body {
-      margin: 0;
-      color: var(--text);
-      padding: 18px 16px 56px;
-      min-height: 100vh;
+      margin: 0; color: var(--text); padding: 18px 16px 56px; min-height: 100vh;
       background:
         radial-gradient(880px 420px at 10% -8%, rgba(34, 211, 238, 0.22), transparent 60%),
         radial-gradient(760px 420px at 92% 2%, rgba(129, 140, 248, 0.22), transparent 62%),
@@ -41,69 +36,97 @@
     }
     .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 14px; }
 
-    /* HEADER */
-    .header {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      padding: 4px 2px;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: .45; }
+    }
+    @keyframes scanLine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 4px 2px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .app-icon {
       width: 44px; height: 44px; border-radius: 14px; flex: 0 0 auto;
-      background: linear-gradient(145deg, #0f172a, #172554);
-      border: 1px solid rgba(34, 211, 238, 0.4);
+      background: linear-gradient(145deg, #0b1326, #1b2559);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       display: grid; place-items: center;
-      box-shadow: 0 12px 28px rgba(34, 211, 238, 0.2), inset 0 1px 0 rgba(255,255,255,.18);
+      box-shadow: 0 12px 28px rgba(34, 211, 238, 0.22), inset 0 1px 0 rgba(255,255,255,.18);
     }
     h1 { margin: 0; font-size: 1.42rem; letter-spacing: -0.025em; font-weight: 800; }
     .sub { color: var(--muted); font-size: .84rem; margin-top: 2px; }
 
     .card {
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
+      background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 16px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+      animation: fadeUp .35s ease both;
     }
 
     /* HERO */
     .hero {
       position: relative; overflow: hidden;
-      background:
-        linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(129, 140, 248, 0.14) 52%, rgba(11, 18, 35, 0.94));
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(129, 140, 248, 0.14) 52%, rgba(11, 18, 35, 0.94));
       border-color: rgba(34, 211, 238, 0.32);
     }
-    .hero::after {
-      content: ""; position: absolute; right: -60px; top: -60px; width: 190px; height: 190px;
-      border-radius: 50%; background: radial-gradient(circle, rgba(34,211,238,.22), transparent 70%);
-      pointer-events: none;
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; position: relative; z-index: 1; }
     .eyebrow { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; color: #67e8f9; font-weight: 700; }
-    .hero-big { font-size: clamp(2.1rem, 6.5vw, 2.95rem); font-weight: 850; letter-spacing: -0.035em; margin-top: 4px; line-height: 1.04; }
+    .hero-big { font-size: clamp(2rem, 6.2vw, 2.85rem); font-weight: 850; letter-spacing: -0.035em; margin-top: 4px; line-height: 1.04; }
     .next-pill {
       background: rgba(6, 10, 20, 0.72); border: 1px solid var(--border);
       border-radius: 15px; padding: 11px 14px; min-width: 195px;
     }
-    .next-pill .v { font-weight: 750; color: #fde68a; margin-top: 3px; font-size: .98rem; }
+    .next-pill .v { font-weight: 750; color: #fde68a; margin-top: 3px; font-size: .98rem; display: flex; align-items: center; gap: 8px; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); animation: pulseDot 1.8s ease-in-out infinite; flex: 0 0 auto; }
 
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; position: relative; z-index: 1; }
-    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
-    .kpi {
-      background: rgba(6, 10, 20, 0.48); border: 1px solid rgba(255,255,255,.08);
-      border-radius: 15px; padding: 12px 14px;
+    /* ANIMATED RING DASHBOARD */
+    .pulse-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 14px; }
+    @media (max-width: 640px) { .pulse-grid { grid-template-columns: 1fr; } }
+    .ring-card {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(6, 10, 20, 0.52); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; padding: 12px 14px; position: relative; overflow: hidden;
     }
-    .kpi .n { font-size: 1.24rem; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .ring-svg { width: 72px; height: 72px; flex: 0 0 auto; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(148, 163, 184, 0.16); stroke-width: 7; }
+    .ring-fill {
+      fill: none; stroke: url(#ringGrad); stroke-width: 7; stroke-linecap: round;
+      transition: stroke-dashoffset .75s cubic-bezier(.22,1,.36,1);
+    }
+    .radar-card {
+      background: rgba(6, 10, 20, 0.52); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; padding: 12px 14px; position: relative; overflow: hidden;
+      display: grid; gap: 8px; align-content: center;
+    }
+    .radar-bar {
+      position: relative; height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,.06); overflow: hidden; border: 1px solid rgba(255,255,255,.08);
+    }
+    .radar-scan {
+      position: absolute; top: 0; bottom: 0; width: 42%;
+      background: linear-gradient(90deg, transparent, rgba(34,211,238,.45), transparent);
+      animation: scanLine 2.8s linear infinite;
+    }
+    .radar-ticks { display: flex; justify-content: space-between; font-size: .74rem; color: var(--muted); }
+
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi { background: rgba(6, 10, 20, 0.48); border: 1px solid rgba(255,255,255,.08); border-radius: 15px; padding: 12px 14px; }
+    .kpi .n { font-size: 1.22rem; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
 
     .mix-bar {
       height: 12px; border-radius: 999px; overflow: hidden; display: flex;
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); margin-top: 15px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); margin-top: 14px;
     }
-    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 11px; font-size: .81rem; color: #cbd5e1; }
+    .mix-bar > div { transition: width .55s cubic-bezier(.22,1,.36,1); }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: .81rem; color: #cbd5e1; }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 
-    /* FORM */
     .form-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .form-title { font-weight: 700; font-size: .95rem; }
     form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 9px; }
@@ -116,24 +139,20 @@
       transition: border-color .15s, box-shadow .15s, transform .08s;
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
-    button {
-      background: linear-gradient(135deg, var(--accent), #67e8f9);
-      color: #04111d; font-weight: 800; border: 0; cursor: pointer;
-    }
+    button { background: linear-gradient(135deg, var(--accent), #67e8f9); color: #04111d; font-weight: 800; border: 0; cursor: pointer; }
     button:active { transform: scale(0.98); }
     button.ghost { background: rgba(255,255,255,0.04); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
-    button.danger { background: rgba(248,113,113,0.14); color: #fecaca; border: 1px solid rgba(248,113,113,0.35); font-weight: 600; }
+    button.danger { background: rgba(248,113,113,0.16); color: #fecaca; border: 1px solid rgba(248,113,113,0.42); font-weight: 700; }
     button.sm { padding: 7px 11px; font-size: .82rem; border-radius: 10px; }
 
-    /* LIST */
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .list { display: grid; gap: 9px; }
     .item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px 15px;
+      animation: fadeUp .25s ease both;
     }
-    .item:hover { border-color: rgba(34, 211, 238, 0.35); }
     @media (max-width: 580px) {
       .item { flex-direction: column; align-items: flex-start; }
       .right { width: 100%; justify-content: space-between; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.06); }
@@ -148,7 +167,6 @@
       color: #fecaca; padding: 11px 14px; border-radius: 14px; font-size: .86rem;
     }
 
-    /* MODAL */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(8px);
       display: none; place-items: center; padding: 16px; z-index: 60;
@@ -170,11 +188,17 @@
   <header class="header">
     <div class="brand">
       <div class="app-icon" aria-hidden="true">
+        <!-- Nowe logo: Cycle Radar -->
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-          <rect x="2.5" y="4.5" width="19" height="15" rx="3.5" stroke="#22d3ee" stroke-width="2"/>
-          <path d="M2.5 9.5H21.5" stroke="#818cf8" stroke-width="2"/>
-          <circle cx="7.5" cy="14.5" r="1.7" fill="#34d399"/>
-          <path d="M11.5 14.5H17.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="8.2" stroke="url(#logoGrad)" stroke-width="2.2" stroke-dasharray="40 14" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="3.1" fill="#34d399"/>
+          <path d="M17.5 6.5L20 4" stroke="#22d3ee" stroke-width="2.2" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#22d3ee"/>
+              <stop offset="1" stop-color="#818cf8"/>
+            </linearGradient>
+          </defs>
         </svg>
       </div>
       <div>
@@ -206,9 +230,44 @@
       </div>
       <div class="next-pill">
         <div class="sub" id="nextLabel">Najbliższe odnowienie</div>
-        <div class="v" id="nextVal">—</div>
+        <div class="v"><span class="live-dot"></span><span id="nextVal">—</span></div>
       </div>
     </div>
+
+    <!-- DODATKOWY ANIMOWANY DASHBOARD -->
+    <div class="pulse-grid">
+      <div class="ring-card">
+        <svg class="ring-svg" viewBox="0 0 84 84">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="42" cy="42" r="33"/>
+          <circle class="ring-fill" id="ringFill" cx="42" cy="42" r="33" stroke-dasharray="207.3" stroke-dashoffset="207.3"/>
+        </svg>
+        <div>
+          <div class="eyebrow" id="ringEyebrow">Udział największej kategorii</div>
+          <div style="font-size:1.35rem;font-weight:800;margin-top:2px" id="ringPct">0%</div>
+          <div class="sub" id="ringCat">—</div>
+        </div>
+      </div>
+
+      <div class="radar-card">
+        <div class="radar-ticks">
+          <span id="radarTitle">Radar 30 dni</span>
+          <strong style="color:#67e8f9" id="radarSum">0</strong>
+        </div>
+        <div class="radar-bar">
+          <div class="radar-scan"></div>
+        </div>
+        <div class="radar-ticks">
+          <span id="radarHint">Szacowane płatności w najbliższym miesiącu</span>
+        </div>
+      </div>
+    </div>
+
     <div class="kpis">
       <div class="kpi"><div class="sub" id="lblMonth">Średnio / mies.</div><div class="n" id="kpiMonth">0</div></div>
       <div class="kpi"><div class="sub" id="lblDay">Koszt / dzień</div><div class="n" id="kpiDay">0</div></div>
@@ -271,15 +330,27 @@
   </div>
 </div>
 
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-bg" id="delModal" onclick="if(event.target===this)closeDel()">
+  <div class="card modal">
+    <h3 style="margin:0" id="delTitle">Usunąć subskrypcję?</h3>
+    <p class="sub" id="delDesc" style="margin:0;line-height:1.45"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:4px">
+      <button class="ghost sm" type="button" onclick="closeDel()" id="delCancel">Anuluj</button>
+      <button class="danger sm" type="button" id="delConfirm">Tak, usuń</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const errBox = document.getElementById("errBox");
 const showErr = (msg) => { errBox.style.display = "block"; errBox.textContent = "JS error: " + msg; };
 window.addEventListener("error", (e) => showErr(e.message));
 window.addEventListener("unhandledrejection", (e) => showErr(String(e.reason || e)));
 
-const ITEMS_KEY = "subtracker_items_v5";
-const PREFS_KEY = "subtracker_prefs_v5";
-const CATS_KEY  = "subtracker_cats_v5";
+const ITEMS_KEY = "subtracker_items_v6";
+const PREFS_KEY = "subtracker_prefs_v6";
+const CATS_KEY  = "subtracker_cats_v6";
 
 const defaultCats = () => ([
   { id: "streaming", namePl: "Streaming", nameEn: "Streaming", color: "#22d3ee" },
@@ -308,6 +379,7 @@ if (!Array.isArray(cats) || !cats.length) cats = defaultCats();
 let items = safeParse(ITEMS_KEY, null);
 if (!Array.isArray(items)) items = demoItems();
 let editId = null;
+let pendingDeleteId = null;
 
 const el = {
   langSelect: document.getElementById("langSelect"),
@@ -317,6 +389,13 @@ const el = {
   heroSub: document.getElementById("heroSub"),
   nextLabel: document.getElementById("nextLabel"),
   nextVal: document.getElementById("nextVal"),
+  ringFill: document.getElementById("ringFill"),
+  ringEyebrow: document.getElementById("ringEyebrow"),
+  ringPct: document.getElementById("ringPct"),
+  ringCat: document.getElementById("ringCat"),
+  radarTitle: document.getElementById("radarTitle"),
+  radarSum: document.getElementById("radarSum"),
+  radarHint: document.getElementById("radarHint"),
   lblMonth: document.getElementById("lblMonth"),
   lblDay: document.getElementById("lblDay"),
   lblSoon: document.getElementById("lblSoon"),
@@ -343,7 +422,12 @@ const el = {
   catForm: document.getElementById("catForm"),
   newCatName: document.getElementById("newCatName"),
   newCatColor: document.getElementById("newCatColor"),
-  catsList: document.getElementById("catsList")
+  catsList: document.getElementById("catsList"),
+  delModal: document.getElementById("delModal"),
+  delTitle: document.getElementById("delTitle"),
+  delDesc: document.getElementById("delDesc"),
+  delCancel: document.getElementById("delCancel"),
+  delConfirm: document.getElementById("delConfirm")
 };
 
 const TXT = {
@@ -351,304 +435,6 @@ const TXT = {
     subtitle: "Radar kosztów cyklicznych · offline PWA",
     heroLabel: "Łączne obciążenie roczne",
     nextLabel: "Najbliższe odnowienie",
-    lblMonth: "Średnio / mies.",
-    lblDay: "Koszt / dzień",
-    lblSoon: "Odnowienie ≤ 7 dni",
-    formNew: "Nowa subskrypcja",
-    formEdit: "Edycja subskrypcji",
-    editBadge: "Tryb edycji",
-    add: "Dodaj subskrypcję",
-    save: "Zapisz zmiany",
-    cancel: "Anuluj",
-    namePh: "Nazwa (np. Netflix)",
-    amtPh: "Kwota",
-    monthly: "Miesięcznie",
-    yearly: "Rocznie",
-    allCats: "Wszystkie kategorie",
-    sort: [["date","Termin"],["yearDesc","Koszt/rok"],["name","A–Z"]],
-    items: (n) => `${n} ${n === 1 ? "pozycja" : n < 5 ? "pozycje" : "pozycji"}`,
-    catsTitle: "Zarządzanie kategoriami",
-    newCatPh: "Nowa kategoria (np. Zdrowie)",
-    addCat: "Dodaj",
-    perYr: "rok",
-    empty: "Brak subskrypcji w tym widoku."
-  },
-  en: {
-    subtitle: "Recurring cost radar · offline PWA",
-    heroLabel: "Total yearly burden",
-    nextLabel: "Next renewal",
-    lblMonth: "Avg / month",
-    lblDay: "Cost / day",
-    lblSoon: "Due ≤ 7 days",
-    formNew: "New subscription",
-    formEdit: "Edit subscription",
-    editBadge: "Editing",
-    add: "Add subscription",
-    save: "Save changes",
-    cancel: "Cancel",
-    namePh: "Name (e.g. Netflix)",
-    amtPh: "Amount",
-    monthly: "Monthly",
-    yearly: "Yearly",
-    allCats: "All categories",
-    sort: [["date","Next date"],["yearDesc","Yearly cost"],["name","A–Z"]],
-    items: (n) => `${n} ${n === 1 ? "item" : "items"}`,
-    catsTitle: "Manage categories",
-    newCatPh: "New category (e.g. Health)",
-    addCat: "Add",
-    perYr: "yr",
-    empty: "No subscriptions in this view."
-  }
-};
-
-const catLabel = (c) => prefs.lang === "en" ? (c.nameEn || c.namePl || c.id) : (c.namePl || c.nameEn || c.id);
-const findCat = (id) => cats.find(c => c.id === id) || cats[cats.length - 1] || { id: "other", namePl: "Inne", nameEn: "Other", color: "#fbbf24" };
-
-const saveItems = () => localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
-const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-const saveCats  = () => localStorage.setItem(CATS_KEY, JSON.stringify(cats));
-
-const yearly = (it) => (it.cycle === "yearly" ? Number(it.amount) : Number(it.amount) * 12) || 0;
-const daysUntil = (iso) => Math.ceil((new Date((iso || todayISO()) + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 86400000);
-const fmt = (n) => {
-  try { return new Intl.NumberFormat(prefs.lang === "pl" ? "pl-PL" : "en-US", { style: "currency", currency: prefs.curr }).format(n); }
-  catch { return Number(n).toFixed(2) + " " + prefs.curr; }
-};
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-
-function syncStatic() {
-  const t = TXT[prefs.lang] || TXT.pl;
-  document.documentElement.lang = prefs.lang;
-  el.langSelect.value = prefs.lang;
-  el.currSelect.value = prefs.curr;
-  el.subtitle.textContent = t.subtitle;
-  el.heroLabel.textContent = t.heroLabel;
-  el.nextLabel.textContent = t.nextLabel;
-  el.lblMonth.textContent = t.lblMonth;
-  el.lblDay.textContent = t.lblDay;
-  el.lblSoon.textContent = t.lblSoon;
-  el.formTitle.textContent = editId ? t.formEdit : t.formNew;
-  el.editBadge.textContent = t.editBadge;
-  el.editBadge.style.display = editId ? "inline-block" : "none";
-  el.submitBtn.textContent = editId ? t.save : t.add;
-  el.cancelEditBtn.textContent = t.cancel;
-  el.nameInput.placeholder = t.namePh;
-  el.amountInput.placeholder = t.amtPh;
-  el.cycleInput.options[0].textContent = t.monthly;
-  el.cycleInput.options[1].textContent = t.yearly;
-  document.getElementById("catsModalTitle").textContent = t.catsTitle;
-  el.newCatName.placeholder = t.newCatPh;
-  document.getElementById("addCatBtn").textContent = t.addCat;
-
-  const prevCat = el.categoryInput.value;
-  el.categoryInput.innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c))}</option>`).join("");
-  el.categoryInput.value = cats.some(c => c.id === prevCat) ? prevCat : cats[0].id;
-
-  const prevFilter = el.filterCat.value || "all";
-  el.filterCat.innerHTML = `<option value="all">${esc(t.allCats)}</option>` +
-    cats.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c))}</option>`).join("");
-  el.filterCat.value = (prevFilter === "all" || cats.some(c => c.id === prevFilter)) ? prevFilter : "all";
-
-  const prevSort = el.sortBy.value || "date";
-  el.sortBy.innerHTML = t.sort.map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-  el.sortBy.value = prevSort;
-}
-
-function renderCatsModal() {
-  el.catsList.innerHTML = cats.map(c => `
-    <div class="cat-row">
-      <div class="row">
-        <input type="color" value="${esc(c.color)}" onchange="updateCatColor('${esc(c.id)}', this.value)" />
-        <strong>${esc(catLabel(c))}</strong>
-      </div>
-      ${cats.length > 1 ? `<button class="danger sm" type="button" onclick="deleteCat('${esc(c.id)}')">Usuń</button>` : `<span class="sub">min. 1</span>`}
-    </div>
-  `).join("");
-}
-
-window.updateCatColor = (id, color) => {
-  cats = cats.map(c => c.id === id ? { ...c, color } : c);
-  saveCats(); render();
-};
-
-window.deleteCat = (id) => {
-  if (cats.length <= 1) return;
-  const fallbackId = cats.find(c => c.id !== id)?.id || "other";
-  items = items.map(it => it.category === id ? { ...it, category: fallbackId } : it);
-  cats = cats.filter(c => c.id !== id);
-  saveCats(); saveItems(); syncStatic(); renderCatsModal(); render();
-};
-
-window.openCats = () => { renderCatsModal(); el.catsModal.classList.add("open"); };
-window.closeCats = () => { el.catsModal.classList.remove("open"); };
-
-function render() {
-  const t = TXT[prefs.lang] || TXT.pl;
-  const totalY = items.reduce((s, x) => s + yearly(x), 0);
-
-  el.kpiYear.textContent = fmt(totalY);
-  el.kpiMonth.textContent = fmt(totalY / 12);
-  el.kpiDay.textContent = fmt(totalY / 365);
-  el.kpiSoon.textContent = items.filter(x => { const d = daysUntil(x.nextDate); return d >= 0 && d <= 7; }).length;
-  el.heroSub.textContent = t.items(items.length);
-
-  const next = [...items].sort((a, b) => (a.nextDate || "").localeCompare(b.nextDate || ""))[0];
-  el.nextVal.textContent = next ? `${next.name} (${daysUntil(next.nextDate)}d)` : "—";
-
-  const mix = cats.map(c => ({
-    c,
-    val: items.filter(x => x.category === c.id).reduce((s, x) => s + yearly(x), 0)
-  })).filter(m => m.val > 0);
-
-  el.mixBar.innerHTML = totalY
-    ? mix.map(m => `<div style="width:${(m.val / totalY * 100).toFixed(1)}%;background:${esc(m.c.color)}"></div>`).join("")
-    : "";
-  el.legend.innerHTML = mix.map(m =>
-    `<span><i class="dot" style="background:${esc(m.c.color)}"></i>${esc(catLabel(m.c))}: <b>${Math.round(m.val / totalY * 100)}%</b></span>`
-  ).join("");
-
-  const f = el.filterCat.value;
-  const rows = (f === "all" ? items : items.filter(x => x.category === f)).sort((a, b) => {
-    if (el.sortBy.value === "yearDesc") return yearly(b) - yearly(a);
-    if (el.sortBy.value === "name") return String(a.name).localeCompare(String(b.name), prefs.lang);
-    return String(a.nextDate).localeCompare(String(b.nextDate));
-  });
-
-  if (!rows.length) {
-    el.list.innerHTML = `<div class="card sub">${esc(t.empty)}</div>`;
-    return;
-  }
-
-  el.list.innerHTML = rows.map(it => {
-    const c = findCat(it.category);
-    const d = daysUntil(it.nextDate);
-    const cls = d < 0 ? "overdue" : (d <= 7 ? "soon" : "");
-    return `
-      <div class="item">
-        <div>
-          <div class="row" style="gap:7px">
-            <i class="dot" style="background:${esc(c.color)};margin:0"></i>
-            <strong>${esc(it.name)}</strong>
-            <span class="badge">${esc(catLabel(c))}</span>
-          </div>
-          <div class="sub" style="margin-top:5px">
-            ${esc(it.nextDate)} · <span class="badge ${cls}">${d < 0 ? `-${Math.abs(d)}d` : `${d}d`}</span>
-          </div>
-        </div>
-        <div class="right">
-          <div style="text-align:right">
-            <strong>${fmt(yearly(it))} / ${t.perYr}</strong>
-            <div class="sub">${fmt(it.amount)} / ${it.cycle === "yearly" ? t.perYr : "m"}</div>
-          </div>
-          <div class="row" style="gap:6px">
-            <button class="ghost sm" type="button" onclick="editItem('${esc(it.id)}')" title="Edit">✎</button>
-            <button class="ghost sm" type="button" onclick="delItem('${esc(it.id)}')" title="Delete">✕</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-window.delItem = (id) => {
-  items = items.filter(x => x.id !== id);
-  if (editId === id) resetForm();
-  saveItems(); render();
-};
-
-window.editItem = (id) => {
-  const it = items.find(x => x.id === id);
-  if (!it) return;
-  editId = id;
-  el.nameInput.value = it.name || "";
-  el.amountInput.value = it.amount ?? "";
-  el.cycleInput.value = it.cycle === "yearly" ? "yearly" : "monthly";
-  syncStatic();
-  el.categoryInput.value = cats.some(c => c.id === it.category) ? it.category : cats[0].id;
-  el.dateInput.value = it.nextDate || todayISO();
-  el.cancelEditBtn.style.display = "inline-block";
-  document.getElementById("formCard").scrollIntoView({ behavior: "smooth", block: "start" });
-};
-
-function resetForm() {
-  editId = null;
-  el.subForm.reset();
-  el.dateInput.value = todayISO();
-  el.cancelEditBtn.style.display = "none";
-  syncStatic();
-}
-
-el.subForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  errBox.style.display = "none";
-  const rawName = (el.nameInput.value || "").trim();
-  const amount = parseFloat(el.amountInput.value);
-  const cycle = el.cycleInput.value === "yearly" ? "yearly" : "monthly";
-  const category = el.categoryInput.value || cats[0].id;
-  const nextDate = el.dateInput.value || todayISO();
-  if (!rawName || Number.isNaN(amount)) return;
-
-  if (editId) {
-    items = items.map(x => x.id === editId ? { ...x, name: rawName, amount, cycle, category, nextDate } : x);
-  } else {
-    items.unshift({ id: uid(), name: rawName, amount, cycle, category, nextDate });
-  }
-  saveItems(); resetForm(); render();
-});
-
-el.catForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const label = (el.newCatName.value || "").trim();
-  if (!label) return;
-  const id = "cat_" + Date.now().toString(36);
-  cats.push({ id, namePl: label, nameEn: label, color: el.newCatColor.value || "#ec4899" });
-  saveCats();
-  el.newCatName.value = "";
-  el.categoryInput.value = id;
-  syncStatic(); renderCatsModal(); render();
-});
-
-document.getElementById("openCatsBtn").addEventListener("click", openCats);
-el.cancelEditBtn.addEventListener("click", resetForm);
-el.langSelect.addEventListener("change", (e) => { prefs.lang = e.target.value; savePrefs(); syncStatic(); render(); });
-el.currSelect.addEventListener("change", (e) => { prefs.curr = e.target.value; savePrefs(); render(); });
-el.sortBy.addEventListener("change", render);
-el.filterCat.addEventListener("change", render);
-
-document.getElementById("resetDemoBtn").addEventListener("click", () => {
-  cats = defaultCats(); items = demoItems(); editId = null;
-  saveCats(); saveItems(); resetForm(); render();
-});
-
-document.getElementById("exportJsonBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ cats, items }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker.json"; a.click();
-});
-
-document.getElementById("exportCsvBtn").addEventListener("click", () => {
-  const rows = [["Name","Amount","Cycle","Category","NextDate","Yearly"],
-    ...items.map(x => [x.name, x.amount, x.cycle, catLabel(findCat(x.category)), x.nextDate, yearly(x).toFixed(2)])];
-  const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker.csv"; a.click();
-});
-
-document.getElementById("importFile").addEventListener("change", async (e) => {
-  const f = e.target.files?.[0]; if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (Array.isArray(data)) { items = data; }
-    else if (data && Array.isArray(data.items)) {
-      items = data.items;
-      if (Array.isArray(data.cats) && data.cats.length) { cats = data.cats; saveCats(); }
-    }
-    saveItems(); syncStatic(); render();
-  } catch (err) { showErr("Import JSON: " + err.message); }
-});
-
-el.dateInput.value = todayISO();
-syncStatic();
-render();
-</script>
-</body>
-</html>
+    ringEyebrow: "Dominująca kategoria",
+    radarTitle: "Radar 30 dni",
+    radarHint: "Szacowane
