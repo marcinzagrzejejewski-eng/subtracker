@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#090d1a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SubTracker" />
@@ -13,63 +13,145 @@
   <title>SubTracker</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #131c33;
+      --bg: #070b16;
+      --card: rgba(19, 28, 54, 0.86);
+      --card-2: rgba(255, 255, 255, 0.04);
       --muted: #94a3b8;
       --text: #f8fafc;
       --accent: #38bdf8;
+      --accent-2: #818cf8;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --border: rgba(255,255,255,.09);
+      --border: rgba(255, 255, 255, 0.1);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 1.4rem; }
-    .sub { color: var(--muted); font-size: .88rem; margin-top: 2px; }
-    .controls-top { display: flex; gap: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .kpi-label { font-size: .78rem; color: var(--muted); }
-    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    body {
+      margin: 0;
+      color: var(--text);
+      padding: 16px 16px 40px;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(56, 189, 248, 0.22), transparent 60%),
+        radial-gradient(750px 380px at 90% 5%, rgba(129, 140, 248, 0.18), transparent 60%),
+        var(--bg);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-dot {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 800; color: #051020; font-size: 1rem;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.28);
+    }
+    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: .84rem; }
+    .controls-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    /* HERO DASHBOARD */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.12) 55%, rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .hero-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: #bae6fd; font-weight: 600; }
+    .hero-big { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; line-height: 1.05; }
+    .hero-sub { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+    .next-pill {
+      background: rgba(7, 11, 22, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      min-width: 190px;
+    }
+    .next-pill .k { font-size: .74rem; color: var(--muted); }
+    .next-pill .v { font-size: 1rem; font-weight: 700; margin-top: 2px; color: #fef08a; }
+
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kpi-box .l { font-size: .76rem; color: var(--muted); }
+    .kpi-box .n { font-size: 1.25rem; font-weight: 750; margin-top: 3px; }
+
+    .mix-wrap { margin-top: 16px; }
+    .mix-bar {
+      height: 12px; border-radius: 999px; overflow: hidden;
+      display: flex; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    }
+    .mix-seg { height: 100%; transition: width .35s ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+    .install-strip {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 16px;
+      background: linear-gradient(90deg, rgba(56,189,248,.14), rgba(34,197,94,.12));
+      border: 1px solid rgba(56,189,248,.28);
+    }
+
     form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
     @media (max-width: 600px) { form { grid-template-columns: 1fr 1fr; } }
-    .full { grid-column: 1 / -1; }
-    .form-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .form-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
     input, select, button {
-      background: #0b1224; color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-size: .92rem;
+      background: rgba(7, 11, 22, 0.85); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: .92rem;
     }
-    button { background: var(--accent); color: #06121f; font-weight: 700; border: 0; cursor: pointer; }
-    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
-    button.sm { padding: 6px 9px; font-size: .8rem; border-radius: 8px; }
+    button {
+      background: linear-gradient(135deg, var(--accent), #7dd3fc);
+      color: #051221; font-weight: 750; border: 0; cursor: pointer;
+    }
+    button.ghost { background: rgba(255,255,255,0.03); color: var(--text); border: 1px solid var(--border); font-weight: 500; }
+    button.sm { padding: 7px 10px; font-size: .82rem; border-radius: 10px; }
     .list { display: grid; gap: 8px; }
     .item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
     }
     @media (max-width: 560px) { .item { flex-direction: column; align-items: flex-start; } .right { width: 100%; justify-content: space-between; } }
-    .item-title { font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-title { font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .item-meta { font-size: .82rem; color: var(--muted); margin-top: 4px; }
-    .badge { font-size: .74rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-    .soon { color: var(--warn); border-color: rgba(245,158,11,.4); }
-    .overdue { color: var(--danger); border-color: rgba(239,68,68,.4); }
+    .badge { font-size: .73rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .soon { color: var(--warn); border-color: rgba(245,158,11,.45); }
+    .overdue { color: var(--danger); border-color: rgba(239,68,68,.45); }
     .right { text-align: right; display: flex; align-items: center; gap: 10px; }
     .actions { display: flex; gap: 6px; }
-    .price { font-weight: 700; white-space: nowrap; }
+    .price { font-weight: 750; white-space: nowrap; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); backdrop-filter: blur(6px);
+      display: none; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-bg.open { display: grid; }
+    .modal { max-width: 440px; width: 100%; }
+    .modal h3 { margin: 0 0 8px; }
+    .modal p { margin: 6px 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
-      <div>
-        <h1>SubTracker</h1>
-        <div class="sub" id="subtitle"></div>
+      <div class="brand">
+        <div class="logo-dot">S</div>
+        <div>
+          <h1>SubTracker</h1>
+          <div class="sub" id="subtitle"></div>
+        </div>
       </div>
       <div class="controls-top">
         <select id="langSelect" aria-label="Language">
@@ -85,13 +167,46 @@
       </div>
     </div>
 
-    <div class="grid">
-      <div class="card"><div class="kpi-label" id="lblMonth"></div><div class="kpi-val" id="kpiMonth">0</div></div>
-      <div class="card"><div class="kpi-label" id="lblYear"></div><div class="kpi-val" id="kpiYear">0</div></div>
-      <div class="card"><div class="kpi-label" id="lblSoon"></div><div class="kpi-val" id="kpiSoon">0</div></div>
+    <!-- HERO DASHBOARD -->
+    <section class="card hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-label" id="heroLabel"></div>
+          <div class="hero-big" id="kpiYear">0</div>
+          <div class="hero-sub" id="heroSub"></div>
+        </div>
+        <div class="next-pill">
+          <div class="k" id="nextLabel"></div>
+          <div class="v" id="nextVal">—</div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi-box"><div class="l" id="lblMonth"></div><div class="n" id="kpiMonth">0</div></div>
+        <div class="kpi-box"><div class="l" id="lblDay"></div><div class="n" id="kpiDay">0</div></div>
+        <div class="kpi-box"><div class="l" id="lblSoon"></div><div class="n" id="kpiSoon">0</div></div>
+      </div>
+
+      <div class="mix-wrap">
+        <div class="mix-bar" id="mixBar"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <!-- INSTALL BANNER -->
+    <div class="install-strip" id="installStrip">
+      <div>
+        <strong id="installTitle"></strong>
+        <div class="sub" id="installDesc"></div>
+      </div>
+      <div class="row">
+        <button class="sm" id="installBtn" type="button"></button>
+        <button class="ghost sm" id="howInstallBtn" type="button"></button>
+      </div>
     </div>
 
-    <div class="card">
+    <!-- ADD / EDIT FORM -->
+    <section class="card">
       <form id="subForm">
         <input id="name" required />
         <input id="amount" type="number" step="0.01" min="0" required />
@@ -106,34 +221,57 @@
           <button type="button" class="ghost" id="cancelEditBtn" style="display:none;"></button>
         </div>
       </form>
-    </div>
+    </section>
 
+    <!-- TOOLBAR -->
     <div class="toolbar">
       <div class="row">
         <select id="sortBy"></select>
         <select id="filterCat"></select>
       </div>
       <div class="row">
-        <button class="ghost" id="exportBtn" type="button"></button>
-        <label class="ghost" style="padding:10px 12px;border-radius:10px;cursor:pointer;" id="importLabel">
+        <button class="ghost sm" id="exportCsvBtn" type="button"></button>
+        <button class="ghost sm" id="exportJsonBtn" type="button"></button>
+        <label class="ghost sm" style="cursor:pointer;">
           <span id="importTxt"></span> <input id="importFile" type="file" accept="application/json" hidden />
         </label>
+        <button class="ghost sm" id="resetDemoBtn" type="button"></button>
       </div>
     </div>
 
     <div class="list" id="list"></div>
   </div>
 
+  <!-- INSTALL HELP MODAL -->
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+    <div class="card modal">
+      <h3 id="modalTitle"></h3>
+      <p id="modalAndroid"></p>
+      <p id="modalIos"></p>
+      <div style="margin-top:12px;text-align:right;">
+        <button class="sm" type="button" onclick="closeModal()" id="modalClose"></button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const KEY = "subtracker_items_v2";
+    const KEY = "subtracker_items_v3";
     const PREFS_KEY = "subtracker_prefs_v1";
+    const CAT_COLORS = { streaming: "#38bdf8", cloud: "#818cf8", work: "#22c55e", other: "#f59e0b" };
 
     const I18N = {
       pl: {
-        subtitle: "Koszt miesięczny, roczny i przypomnienia o odnowieniach (offline PWA)",
-        lblMonth: "Miesięcznie (szac.)",
-        lblYear: "Rocznie",
-        lblSoon: "Odnowienie ≤ 7 dni",
+        subtitle: "Twój radar kosztów cyklicznych · offline PWA",
+        heroLabel: "Łączne obciążenie roczne",
+        heroSub: (count) => `Aktywnych pozycji: ${count} · zero kont i chmury`,
+        nextLabel: "Najbliższe odnowienie",
+        lblMonth: "Średnio / miesiąc",
+        lblDay: "Koszt / dzień",
+        lblSoon: "Za ≤ 7 dni",
+        installTitle: "Zainstaluj jako aplikację na telefonie",
+        installDesc: "Szybki dostęp z ekranu głównego i pełny tryb offline.",
+        installBtn: "Zainstaluj",
+        howInstall: "Instrukcja",
         namePh: "Nazwa (np. Netflix, iCloud)",
         amtPh: "Kwota",
         monthly: "Miesięcznie",
@@ -145,8 +283,10 @@
         sortYear: "Sortuj: najwyższy koszt roczny",
         sortName: "Sortuj: nazwa A–Z",
         allCats: "Wszystkie kategorie",
-        export: "Eksport JSON",
-        import: "Import JSON",
+        exportCsv: "CSV",
+        exportJson: "JSON",
+        import: "Import",
+        resetDemo: "Reset demo",
         empty: "Brak subskrypcji w tym widoku.",
         perYear: "rok",
         perMonth: "mies.",
@@ -154,14 +294,24 @@
         today: "dziś",
         overdue: (d) => `po terminie (${d}d)`,
         inDays: (d) => `za ${d}d`,
-        icsBtn: "Kalendarz",
+        modalTitle: "Jak zainstalować SubTracker",
+        modalAndroid: "Android (Chrome): kliknij „Zainstaluj” albo menu ⋮ → „Zainstaluj aplikację”.",
+        modalIos: "iPhone (Safari): kliknij „Udostępnij” (kwadrat ze strzałką) → „Dodaj do ekranu głównego”.",
+        modalClose: "Rozumiem",
         cats: { streaming: "Streaming", cloud: "Chmura", work: "Praca / AI", other: "Inne / Dom" }
       },
       en: {
-        subtitle: "Monthly & yearly cost and renewal reminders (offline PWA)",
-        lblMonth: "Monthly (est.)",
-        lblYear: "Yearly",
-        lblSoon: "Renewing ≤ 7 days",
+        subtitle: "Your recurring cost radar · offline PWA",
+        heroLabel: "Total yearly burden",
+        heroSub: (count) => `Active items: ${count} · no login, local-only`,
+        nextLabel: "Next renewal",
+        lblMonth: "Avg / month",
+        lblDay: "Cost / day",
+        lblSoon: "Due ≤ 7 days",
+        installTitle: "Install as a phone app",
+        installDesc: "Home-screen icon, full-screen view, works offline.",
+        installBtn: "Install",
+        howInstall: "How to",
         namePh: "Name (e.g. Netflix, iCloud)",
         amtPh: "Amount",
         monthly: "Monthly",
@@ -173,8 +323,10 @@
         sortYear: "Sort: highest yearly cost",
         sortName: "Sort: name A–Z",
         allCats: "All categories",
-        export: "Export JSON",
-        import: "Import JSON",
+        exportCsv: "CSV",
+        exportJson: "JSON",
+        import: "Import",
+        resetDemo: "Reset demo",
         empty: "No subscriptions in this view.",
         perYear: "yr",
         perMonth: "mo",
@@ -182,18 +334,26 @@
         today: "today",
         overdue: (d) => `overdue (${d}d)`,
         inDays: (d) => `in ${d}d`,
-        icsBtn: "Calendar",
+        modalTitle: "How to install SubTracker",
+        modalAndroid: "Android (Chrome): tap “Install” or menu ⋮ → “Install app”.",
+        modalIos: "iPhone (Safari): tap “Share” → “Add to Home Screen”.",
+        modalClose: "Got it",
         cats: { streaming: "Streaming", cloud: "Cloud", work: "Work / AI", other: "Home / Other" }
       }
     };
 
     const todayISO = () => new Date().toISOString().slice(0, 10);
+    const demoItems = () => ([
+      { id: crypto.randomUUID(), name: "Streaming Pack", amount: 55, cycle: "monthly", category: "streaming", nextDate: todayISO() },
+      { id: crypto.randomUUID(), name: "Cloud Storage", amount: 44.99, cycle: "monthly", category: "cloud", nextDate: todayISO() },
+      { id: crypto.randomUUID(), name: "AI / Dev Tools", amount: 99, cycle: "monthly", category: "work", nextDate: todayISO() },
+      { id: crypto.randomUUID(), name: "Domain & Security", amount: 249, cycle: "yearly", category: "other", nextDate: todayISO() }
+    ]);
+
     let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || { lang: "pl", curr: "PLN" };
-    let items = JSON.parse(localStorage.getItem(KEY) || "null") || [
-      { id: crypto.randomUUID(), name: "iCloud / Google Drive", amount: 44.99, cycle: "monthly", category: "cloud", nextDate: todayISO() },
-      { id: crypto.randomUUID(), name: "VPN / Antivirus", amount: 199, cycle: "yearly", category: "other", nextDate: todayISO() }
-    ];
+    let items = JSON.parse(localStorage.getItem(KEY) || "null") || demoItems();
     let editingId = null;
+    let deferredPrompt = null;
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(items));
     const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
@@ -207,17 +367,29 @@
       document.getElementById("langSelect").value = prefs.lang;
       document.getElementById("currSelect").value = prefs.curr;
       document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("heroLabel").textContent = t.heroLabel;
+      document.getElementById("nextLabel").textContent = t.nextLabel;
       document.getElementById("lblMonth").textContent = t.lblMonth;
-      document.getElementById("lblYear").textContent = t.lblYear;
+      document.getElementById("lblDay").textContent = t.lblDay;
       document.getElementById("lblSoon").textContent = t.lblSoon;
+      document.getElementById("installTitle").textContent = t.installTitle;
+      document.getElementById("installDesc").textContent = t.installDesc;
+      document.getElementById("installBtn").textContent = t.installBtn;
+      document.getElementById("howInstallBtn").textContent = t.howInstall;
       document.getElementById("name").placeholder = t.namePh;
       document.getElementById("amount").placeholder = t.amtPh;
       document.getElementById("cycle").options[0].textContent = t.monthly;
       document.getElementById("cycle").options[1].textContent = t.yearly;
       document.getElementById("submitBtn").textContent = editingId ? t.save : t.add;
       document.getElementById("cancelEditBtn").textContent = t.cancel;
-      document.getElementById("exportBtn").textContent = t.export;
+      document.getElementById("exportCsvBtn").textContent = t.exportCsv;
+      document.getElementById("exportJsonBtn").textContent = t.exportJson;
       document.getElementById("importTxt").textContent = t.import;
+      document.getElementById("resetDemoBtn").textContent = t.resetDemo;
+      document.getElementById("modalTitle").textContent = t.modalTitle;
+      document.getElementById("modalAndroid").textContent = t.modalAndroid;
+      document.getElementById("modalIos").textContent = t.modalIos;
+      document.getElementById("modalClose").textContent = t.modalClose;
 
       const catSel = document.getElementById("category");
       const prevCat = catSel.value || "streaming";
@@ -239,11 +411,58 @@
       sortBy.value = prevSort;
     }
 
+    function renderDashboard(t) {
+      const totalYear = items.reduce((s, it) => s + yearlyCost(it), 0);
+      const soonCount = items.filter(it => { const d = daysUntil(it.nextDate); return d >= 0 && d <= 7; }).length;
+      const byDate = [...items].sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+      const nextItem = byDate[0];
+
+      document.getElementById("kpiYear").textContent = fmt(totalYear);
+      document.getElementById("heroSub").textContent = t.heroSub(items.length);
+      document.getElementById("kpiMonth").textContent = fmt(totalYear / 12);
+      document.getElementById("kpiDay").textContent = fmt(totalYear / 365);
+      document.getElementById("kpiSoon").textContent = soonCount;
+
+      if (nextItem) {
+        const d = daysUntil(nextItem.nextDate);
+        const when = d < 0 ? t.overdue(Math.abs(d)) : d === 0 ? t.today : t.inDays(d);
+        document.getElementById("nextVal").textContent = `${nextItem.name} · ${when}`;
+      } else {
+        document.getElementById("nextVal").textContent = "—";
+      }
+
+      const totals = Object.keys(CAT_COLORS).map(k => ({
+        key: k,
+        label: t.cats[k],
+        color: CAT_COLORS[k],
+        val: items.filter(it => (it.category || "other") === k).reduce((s, it) => s + yearlyCost(it), 0)
+      }));
+
+      const mixBar = document.getElementById("mixBar");
+      const legend = document.getElementById("legend");
+      if (!totalYear) {
+        mixBar.innerHTML = "";
+        legend.innerHTML = `<span>${t.empty}</span>`;
+        return;
+      }
+
+      mixBar.innerHTML = totals
+        .filter(x => x.val > 0)
+        .map(x => `<div class="mix-seg" style="width:${(x.val / totalYear * 100).toFixed(1)}%;background:${x.color}"></div>`)
+        .join("");
+
+      legend.innerHTML = totals
+        .filter(x => x.val > 0)
+        .map(x => `<span><i class="dot" style="background:${x.color}"></i>${x.label}: <strong>${Math.round(x.val / totalYear * 100)}%</strong> (${fmt(x.val)}/${t.perYear})</span>`)
+        .join("");
+    }
+
     function render() {
       const t = I18N[prefs.lang];
+      renderDashboard(t);
+
       const sortBy = document.getElementById("sortBy").value;
       const filterCat = document.getElementById("filterCat").value;
-
       const filtered = filterCat === "all" ? items : items.filter(it => (it.category || "other") === filterCat);
       const sorted = [...filtered].sort((a, b) => {
         if (sortBy === "yearDesc") return yearlyCost(b) - yearlyCost(a);
@@ -251,23 +470,18 @@
         return a.nextDate.localeCompare(b.nextDate);
       });
 
-      const totalYear = items.reduce((s, it) => s + yearlyCost(it), 0);
-      const soonCount = items.filter(it => { const d = daysUntil(it.nextDate); return d >= 0 && d <= 7; }).length;
-
-      document.getElementById("kpiMonth").textContent = fmt(totalYear / 12);
-      document.getElementById("kpiYear").textContent = fmt(totalYear);
-      document.getElementById("kpiSoon").textContent = soonCount;
-
       const list = document.getElementById("list");
       list.innerHTML = sorted.map(it => {
         const d = daysUntil(it.nextDate);
         const tag = d < 0 ? t.overdue(Math.abs(d)) : d === 0 ? t.today : t.inDays(d);
         const cls = d < 0 ? "overdue" : (d <= 7 ? "soon" : "");
         const catLabel = t.cats[it.category] || t.cats.other;
+        const dot = CAT_COLORS[it.category] || CAT_COLORS.other;
         return `
           <div class="item">
             <div>
               <div class="item-title">
+                <i class="dot" style="background:${dot};margin-right:0"></i>
                 <span>${it.name.replace(/</g, "&lt;")}</span>
                 <span class="badge">${catLabel}</span>
               </div>
@@ -282,7 +496,7 @@
                 <div class="item-meta">${fmt(it.amount)} / ${it.cycle === "yearly" ? t.perYear : t.perMonth}</div>
               </div>
               <div class="actions">
-                <button class="ghost sm" onclick="downloadICS('${it.id}')" title="${t.icsBtn}">📅</button>
+                <button class="ghost sm" onclick="downloadICS('${it.id}')" title="ICS">📅</button>
                 <button class="ghost sm" onclick="editItem('${it.id}')" title="Edit">✎</button>
                 <button class="ghost sm" onclick="removeItem('${it.id}')" title="Delete">✕</button>
               </div>
@@ -291,102 +505,89 @@
       }).join("") || `<div class="card sub">${t.empty}</div>`;
     }
 
-    window.removeItem = (id) => {
-      items = items.filter(x => x.id !== id);
-      if (editingId === id) resetForm();
-      save(); render();
-    };
-
+    window.removeItem = (id) => { items = items.filter(x => x.id !== id); if (editingId === id) resetForm(); save(); render(); };
     window.editItem = (id) => {
-      const it = items.find(x => x.id === id);
-      if (!it) return;
+      const it = items.find(x => x.id === id); if (!it) return;
       editingId = id;
-      document.getElementById("name").value = it.name;
-      document.getElementById("amount").value = it.amount;
-      document.getElementById("cycle").value = it.cycle;
-      document.getElementById("category").value = it.category || "other";
-      document.getElementById("nextDate").value = it.nextDate;
-      document.getElementById("submitBtn").textContent = I18N[prefs.lang].save;
-      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      name.value = it.name; amount.value = it.amount; cycle.value = it.cycle;
+      category.value = it.category || "other"; nextDate.value = it.nextDate;
+      submitBtn.textContent = I18N[prefs.lang].save;
+      cancelEditBtn.style.display = "inline-block";
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     window.downloadICS = (id) => {
-      const it = items.find(x => x.id === id);
-      if (!it) return;
+      const it = items.find(x => x.id === id); if (!it) return;
       const dt = it.nextDate.replace(/-/g, "");
       const ics = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//SubTracker//PWA//EN",
-        "BEGIN:VEVENT",
-        `UID:${it.id}@subtracker`,
-        `DTSTAMP:${dt}T090000Z`,
-        `DTSTART;VALUE=DATE:${dt}`,
+        "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SubTracker//PWA//EN","BEGIN:VEVENT",
+        `UID:${it.id}@subtracker`,`DTSTAMP:${dt}T090000Z`,`DTSTART;VALUE=DATE:${dt}`,
         `SUMMARY:Renewal: ${it.name} (${fmt(it.amount)})`,
-        "BEGIN:VALARM",
-        "TRIGGER:-P1D",
-        "ACTION:DISPLAY",
-        `DESCRIPTION:Upcoming renewal: ${it.name}`,
-        "END:VALARM",
-        "END:VEVENT",
-        "END:VCALENDAR"
+        "BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY",`DESCRIPTION:Renewal: ${it.name}`,"END:VALARM",
+        "END:VEVENT","END:VCALENDAR"
       ].join("\r\n");
       const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `subtracker-${it.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.ics`;
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `subtracker-${it.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.ics`; a.click();
     };
 
     function resetForm() {
-      editingId = null;
-      document.getElementById("subForm").reset();
-      document.getElementById("nextDate").value = todayISO();
-      document.getElementById("submitBtn").textContent = I18N[prefs.lang].add;
-      document.getElementById("cancelEditBtn").style.display = "none";
+      editingId = null; subForm.reset(); nextDate.value = todayISO();
+      submitBtn.textContent = I18N[prefs.lang].add; cancelEditBtn.style.display = "none";
     }
 
-    document.getElementById("subForm").addEventListener("submit", (e) => {
+    subForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("name").value.trim();
-      const amount = parseFloat(document.getElementById("amount").value);
-      const cycle = document.getElementById("cycle").value;
-      const category = document.getElementById("category").value;
-      const nextDate = document.getElementById("nextDate").value;
-      if (!name || isNaN(amount) || !nextDate) return;
-
-      if (editingId) {
-        items = items.map(x => x.id === editingId ? { ...x, name, amount, cycle, category, nextDate } : x);
-      } else {
-        items.push({ id: crypto.randomUUID(), name, amount, cycle, category, nextDate });
-      }
+      const rec = { name: name.value.trim(), amount: parseFloat(amount.value), cycle: cycle.value, category: category.value, nextDate: nextDate.value };
+      if (!rec.name || isNaN(rec.amount) || !rec.nextDate) return;
+      if (editingId) items = items.map(x => x.id === editingId ? { ...x, ...rec } : x);
+      else items.push({ id: crypto.randomUUID(), ...rec });
       save(); resetForm(); render();
     });
 
-    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
-    document.getElementById("sortBy").addEventListener("change", render);
-    document.getElementById("filterCat").addEventListener("change", render);
-    document.getElementById("langSelect").addEventListener("change", (e) => { prefs.lang = e.target.value; savePrefs(); applyStaticText(); render(); });
-    document.getElementById("currSelect").addEventListener("change", (e) => { prefs.curr = e.target.value; savePrefs(); render(); });
+    cancelEditBtn.addEventListener("click", resetForm);
+    sortBy.addEventListener("change", render);
+    filterCat.addEventListener("change", render);
+    langSelect.addEventListener("change", (e) => { prefs.lang = e.target.value; savePrefs(); applyStaticText(); render(); });
+    currSelect.addEventListener("change", (e) => { prefs.curr = e.target.value; savePrefs(); render(); });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
+    exportJsonBtn.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker-backup.json"; a.click();
     });
-    document.getElementById("importFile").addEventListener("change", async (e) => {
+
+    exportCsvBtn.addEventListener("click", () => {
+      const rows = [["Name","Amount","Cycle","Category","NextDate","YearlyCost"],
+        ...items.map(it => [it.name, it.amount, it.cycle, it.category, it.nextDate, yearlyCost(it).toFixed(2)])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker.csv"; a.click();
+    });
+
+    importFile.addEventListener("change", async (e) => {
       const file = e.target.files?.[0]; if (!file) return;
       const data = JSON.parse(await file.text());
       if (Array.isArray(data)) { items = data; save(); render(); }
     });
 
+    resetDemoBtn.addEventListener("click", () => {
+      items = demoItems(); save(); render();
+    });
+
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+    installBtn.addEventListener("click", async () => {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+      else openModal();
+    });
+    howInstallBtn.addEventListener("click", openModal);
+    window.openModal = () => modalBg.classList.add("open");
+    window.closeModal = () => modalBg.classList.remove("open");
+
     applyStaticText();
-    document.getElementById("nextDate").value = todayISO();
+    nextDate.value = todayISO();
     render();
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
 </body>
 </html>
