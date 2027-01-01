@@ -364,4 +364,352 @@ const uid = () => (crypto && crypto.randomUUID ? crypto.randomUUID() : "id_" + D
 
 const demoItems = () => ([
   { id: uid(), name: "Streaming Pack", amount: 55, cycle: "monthly", category: "streaming", nextDate: addDaysISO(4) },
-  { id: uid(), name: "Cloud Storage", amount: 
+  { id: uid(), name: "Cloud Storage", amount: 44.99, cycle: "monthly", category: "cloud", nextDate: addDaysISO(18) },
+  { id: uid(), name: "AI Tools", amount: 99, cycle: "monthly", category: "work", nextDate: todayISO() },
+  { id: uid(), name: "Domain & Security", amount: 249, cycle: "yearly", category: "other", nextDate: addDaysISO(120) }
+]);
+
+const safeParse = (key, fallback) => {
+  try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; }
+  catch { return fallback; }
+};
+
+let prefs = safeParse(PREFS_KEY, { lang: "pl", curr: "PLN" });
+let cats  = safeParse(CATS_KEY, defaultCats());
+if (!Array.isArray(cats) || !cats.length) cats = defaultCats();
+
+let items = safeParse(ITEMS_KEY, null);
+if (!Array.isArray(items) || items.length === 0) {
+  items = demoItems();
+  localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+  localStorage.setItem(SEED_KEY, "1");
+}
+
+let editId = null;
+let pendingDeleteId = null;
+
+const el = {
+  langSelect: document.getElementById("langSelect"),
+  currSelect: document.getElementById("currSelect"),
+  subtitle: document.getElementById("subtitle"),
+  heroLabel: document.getElementById("heroLabel"),
+  heroSub: document.getElementById("heroSub"),
+  nextLabel: document.getElementById("nextLabel"),
+  nextVal: document.getElementById("nextVal"),
+  ringFill: document.getElementById("ringFill"),
+  ringEyebrow: document.getElementById("ringEyebrow"),
+  ringPct: document.getElementById("ringPct"),
+  ringCat: document.getElementById("ringCat"),
+  radarTitle: document.getElementById("radarTitle"),
+  radarSum: document.getElementById("radarSum"),
+  radarHint: document.getElementById("radarHint"),
+  lblMonth: document.getElementById("lblMonth"),
+  lblDay: document.getElementById("lblDay"),
+  lblSoon: document.getElementById("lblSoon"),
+  kpiYear: document.getElementById("kpiYear"),
+  kpiMonth: document.getElementById("kpiMonth"),
+  kpiDay: document.getElementById("kpiDay"),
+  kpiSoon: document.getElementById("kpiSoon"),
+  mixBar: document.getElementById("mixBar"),
+  legend: document.getElementById("legend"),
+  formTitle: document.getElementById("formTitle"),
+  editBadge: document.getElementById("editBadge"),
+  subForm: document.getElementById("subForm"),
+  nameInput: document.getElementById("nameInput"),
+  amountInput: document.getElementById("amountInput"),
+  cycleInput: document.getElementById("cycleInput"),
+  categoryInput: document.getElementById("categoryInput"),
+  dateInput: document.getElementById("dateInput"),
+  submitBtn: document.getElementById("submitBtn"),
+  cancelEditBtn: document.getElementById("cancelEditBtn"),
+  sortBy: document.getElementById("sortBy"),
+  filterCat: document.getElementById("filterCat"),
+  list: document.getElementById("list"),
+  catsModal: document.getElementById("catsModal"),
+  catForm: document.getElementById("catForm"),
+  newCatName: document.getElementById("newCatName"),
+  newCatColor: document.getElementById("newCatColor"),
+  catsList: document.getElementById("catsList"),
+  delModal: document.getElementById("delModal"),
+  delTitle: document.getElementById("delTitle"),
+  delDesc: document.getElementById("delDesc"),
+  delCancel: document.getElementById("delCancel"),
+  delConfirm: document.getElementById("delConfirm")
+};
+
+const TXT = {
+  pl: {
+    subtitle: "Radar kosztów cyklicznych · offline PWA",
+    heroLabel: "Łączne obciążenie roczne",
+    nextLabel: "Najbliższe odnowienie",
+    ringEyebrow: "Dominująca kategoria",
+    radarTitle: "Radar 30 dni",
+    radarHint: "Szacowane płatności w najbliższym miesiącu",
+    lblMonth: "Średnio / mies.",
+    lblDay: "Koszt / dzień",
+    lblSoon: "Odnowienie ≤ 7 dni",
+    formNew: "Nowa subskrypcja",
+    formEdit: "Edycja subskrypcji",
+    editBadge: "Tryb edycji",
+    add: "Dodaj subskrypcję",
+    save: "Zapisz zmiany",
+    cancel: "Anuluj",
+    namePh: "Nazwa (np. Netflix)",
+    amtPh: "Kwota",
+    monthly: "Miesięcznie",
+    yearly: "Rocznie",
+    allCats: "Wszystkie kategorie",
+    sort: [["date","Termin"],["yearDesc","Koszt/rok"],["name","A–Z"]],
+    items: (n) => `${n} ${n === 1 ? "pozycja" : n < 5 ? "pozycje" : "pozycji"}`,
+    catsTitle: "Zarządzanie kategoriami",
+    newCatPh: "Nowa kategoria (np. Zdrowie)",
+    addCat: "Dodaj",
+    delTitle: "Usunąć subskrypcję?",
+    delDesc: (name, amt) => `Czy na pewno chcesz usunąć „${name}” (${amt})? Tej operacji nie cofniesz.`,
+    delCancel: "Anuluj",
+    delConfirm: "Tak, usuń",
+    perYr: "rok",
+    empty: "Brak subskrypcji w tym widoku."
+  },
+  en: {
+    subtitle: "Recurring cost radar · offline PWA",
+    heroLabel: "Total yearly burden",
+    nextLabel: "Next renewal",
+    ringEyebrow: "Top category share",
+    radarTitle: "30-day radar",
+    radarHint: "Estimated renewals in the next 30 days",
+    lblMonth: "Avg / month",
+    lblDay: "Cost / day",
+    lblSoon: "Due ≤ 7 days",
+    formNew: "New subscription",
+    formEdit: "Edit subscription",
+    editBadge: "Editing",
+    add: "Add subscription",
+    save: "Save changes",
+    cancel: "Cancel",
+    namePh: "Name (e.g. Netflix)",
+    amtPh: "Amount",
+    monthly: "Monthly",
+    yearly: "Yearly",
+    allCats: "All categories",
+    sort: [["date","Next date"],["yearDesc","Yearly cost"],["name","A–Z"]],
+    items: (n) => `${n} ${n === 1 ? "item" : "items"}`,
+    catsTitle: "Manage categories",
+    newCatPh: "New category (e.g. Health)",
+    addCat: "Add",
+    delTitle: "Delete item?",
+    delDesc: (name, amt) => `Delete “${name}” (${amt})? This cannot be undone.`,
+    delCancel: "Cancel",
+    delConfirm: "Yes, delete",
+    perYr: "yr",
+    empty: "No subscriptions in this view."
+  }
+};
+
+const catLabel = (c) => prefs.lang === "en" ? (c.nameEn || c.namePl || c.id) : (c.namePl || c.nameEn || c.id);
+const findCat = (id) => cats.find(c => c.id === id) || cats[cats.length - 1] || { id: "other", namePl: "Inne", nameEn: "Other", color: "#fbbf24" };
+
+const saveItems = () => localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+const saveCats  = () => localStorage.setItem(CATS_KEY, JSON.stringify(cats));
+
+const yearly = (it) => (it.cycle === "yearly" ? Number(it.amount) : Number(it.amount) * 12) || 0;
+const daysUntil = (iso) => Math.ceil((new Date((iso || todayISO()) + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 86400000);
+const fmt = (n) => {
+  try { return new Intl.NumberFormat(prefs.lang === "pl" ? "pl-PL" : "en-US", { style: "currency", currency: prefs.curr }).format(n); }
+  catch { return Number(n).toFixed(2) + " " + prefs.curr; }
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+function syncStatic() {
+  const t = TXT[prefs.lang] || TXT.pl;
+  document.documentElement.lang = prefs.lang;
+  el.langSelect.value = prefs.lang; el.currSelect.value = prefs.curr;
+  el.subtitle.textContent = t.subtitle; el.heroLabel.textContent = t.heroLabel; el.nextLabel.textContent = t.nextLabel;
+  el.ringEyebrow.textContent = t.ringEyebrow; el.radarTitle.textContent = t.radarTitle; el.radarHint.textContent = t.radarHint;
+  el.lblMonth.textContent = t.lblMonth; el.lblDay.textContent = t.lblDay; el.lblSoon.textContent = t.lblSoon;
+  el.formTitle.textContent = editId ? t.formEdit : t.formNew;
+  el.editBadge.textContent = t.editBadge; el.editBadge.style.display = editId ? "inline-block" : "none";
+  el.submitBtn.textContent = editId ? t.save : t.add; el.cancelEditBtn.textContent = t.cancel;
+  el.nameInput.placeholder = t.namePh; el.amountInput.placeholder = t.amtPh;
+  el.cycleInput.options[0].textContent = t.monthly; el.cycleInput.options[1].textContent = t.yearly;
+  document.getElementById("catsModalTitle").textContent = t.catsTitle;
+  el.newCatName.placeholder = t.newCatPh; document.getElementById("addCatBtn").textContent = t.addCat;
+  el.delTitle.textContent = t.delTitle; el.delCancel.textContent = t.delCancel; el.delConfirm.textContent = t.delConfirm;
+
+  const prevCat = el.categoryInput.value;
+  el.categoryInput.innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c))}</option>`).join("");
+  el.categoryInput.value = cats.some(c => c.id === prevCat) ? prevCat : cats[0].id;
+
+  const prevFilter = el.filterCat.value || "all";
+  el.filterCat.innerHTML = `<option value="all">${esc(t.allCats)}</option>` +
+    cats.map(c => `<option value="${esc(c.id)}">${esc(catLabel(c))}</option>`).join("");
+  el.filterCat.value = (prevFilter === "all" || cats.some(c => c.id === prevFilter)) ? prevFilter : "all";
+
+  const prevSort = el.sortBy.value || "date";
+  el.sortBy.innerHTML = t.sort.map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  el.sortBy.value = prevSort;
+}
+
+function renderCatsModal() {
+  el.catsList.innerHTML = cats.map(c => `
+    <div class="cat-row">
+      <div class="row">
+        <input type="color" value="${esc(c.color)}" onchange="updateCatColor('${esc(c.id)}', this.value)" />
+        <strong>${esc(catLabel(c))}</strong>
+      </div>
+      ${cats.length > 1 ? `<button class="danger sm" type="button" onclick="deleteCat('${esc(c.id)}')">Usuń</button>` : `<span class="sub">min. 1</span>`}
+    </div>
+  `).join("");
+}
+
+window.updateCatColor = (id, color) => { cats = cats.map(c => c.id === id ? { ...c, color } : c); saveCats(); render(); };
+window.deleteCat = (id) => {
+  if (cats.length <= 1) return;
+  const fallbackId = cats.find(c => c.id !== id)?.id || "other";
+  items = items.map(it => it.category === id ? { ...it, category: fallbackId } : it);
+  cats = cats.filter(c => c.id !== id);
+  saveCats(); saveItems(); syncStatic(); renderCatsModal(); render();
+};
+window.openCats = () => { renderCatsModal(); el.catsModal.classList.add("open"); };
+window.closeCats = () => { el.catsModal.classList.remove("open"); };
+
+window.askDelete = (id) => {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  const t = TXT[prefs.lang] || TXT.pl;
+  pendingDeleteId = id;
+  el.delDesc.textContent = t.delDesc(it.name, fmt(it.amount));
+  el.delModal.classList.add("open");
+};
+window.closeDel = () => { pendingDeleteId = null; el.delModal.classList.remove("open"); };
+
+el.delConfirm.addEventListener("click", () => {
+  if (!pendingDeleteId) return;
+  const id = pendingDeleteId;
+  items = items.filter(x => x.id !== id);
+  if (editId === id) resetForm();
+  saveItems(); closeDel(); render();
+});
+
+function render() {
+  const t = TXT[prefs.lang] || TXT.pl;
+  const totalY = items.reduce((s, x) => s + yearly(x), 0);
+
+  el.kpiYear.textContent = fmt(totalY);
+  el.kpiMonth.textContent = fmt(totalY / 12);
+  el.kpiDay.textContent = fmt(totalY / 365);
+  el.kpiSoon.textContent = items.filter(x => { const d = daysUntil(x.nextDate); return d >= 0 && d <= 7; }).length;
+  el.heroSub.textContent = t.items(items.length);
+
+  const next = [...items].sort((a, b) => (a.nextDate || "").localeCompare(b.nextDate || ""))[0];
+  el.nextVal.textContent = next ? `${next.name} (${daysUntil(next.nextDate)}d)` : "—";
+
+  const mix = cats.map(c => ({ c, val: items.filter(x => x.category === c.id).reduce((s, x) => s + yearly(x), 0) })).filter(m => m.val > 0);
+  const top = [...mix].sort((a, b) => b.val - a.val)[0];
+  const topPct = totalY && top ? Math.round(top.val / totalY * 100) : 0;
+  const circ = 207.3;
+  el.ringFill.style.strokeDashoffset = String(circ - (circ * topPct / 100));
+  el.ringPct.textContent = topPct + "%";
+  el.ringCat.textContent = top ? catLabel(top.c) : "—";
+
+  const sum30 = items.reduce((s, it) => {
+    const d = daysUntil(it.nextDate);
+    return (d >= 0 && d <= 30) ? s + Number(it.amount || 0) : s;
+  }, 0);
+  el.radarSum.textContent = fmt(sum30);
+
+  el.mixBar.innerHTML = totalY ? mix.map(m => `<div style="width:${(m.val / totalY * 100).toFixed(1)}%;background:${esc(m.c.color)}"></div>`).join("") : "";
+  el.legend.innerHTML = mix.map(m => `<span><i class="dot" style="background:${esc(m.c.color)}"></i>${esc(catLabel(m.c))}: <b>${Math.round(m.val / totalY * 100)}%</b></span>`).join("");
+
+  const f = el.filterCat.value;
+  const rows = (f === "all" ? items : items.filter(x => x.category === f)).sort((a, b) => {
+    if (el.sortBy.value === "yearDesc") return yearly(b) - yearly(a);
+    if (el.sortBy.value === "name") return String(a.name).localeCompare(String(b.name), prefs.lang);
+    return String(a.nextDate).localeCompare(String(b.nextDate));
+  });
+
+  if (!rows.length) { el.list.innerHTML = `<div class="card sub">${esc(t.empty)}</div>`; return; }
+
+  el.list.innerHTML = rows.map(it => {
+    const c = findCat(it.category);
+    const d = daysUntil(it.nextDate);
+    const cls = d < 0 ? "overdue" : (d <= 7 ? "soon" : "");
+    return `
+      <div class="item">
+        <div>
+          <div class="row" style="gap:7px">
+            <i class="dot" style="background:${esc(c.color)};margin:0"></i>
+            <strong>${esc(it.name)}</strong>
+            <span class="badge">${esc(catLabel(c))}</span>
+          </div>
+          <div class="sub" style="margin-top:5px">${esc(it.nextDate)} · <span class="badge ${cls}">${d < 0 ? `-${Math.abs(d)}d` : `${d}d`}</span></div>
+        </div>
+        <div class="right">
+          <div style="text-align:right">
+            <strong>${fmt(yearly(it))} / ${t.perYr}</strong>
+            <div class="sub">${fmt(it.amount)} / ${it.cycle === "yearly" ? t.perYr : "m"}</div>
+          </div>
+          <div class="row" style="gap:6px">
+            <button class="ghost sm" type="button" onclick="editItem('${esc(it.id)}')" title="Edit">✎</button>
+            <button class="ghost sm" type="button" onclick="askDelete('${esc(it.id)}')" title="Delete">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.editItem = (id) => {
+  const it = items.find(x => x.id === id); if (!it) return;
+  editId = id; el.nameInput.value = it.name || ""; el.amountInput.value = it.amount ?? "";
+  el.cycleInput.value = it.cycle === "yearly" ? "yearly" : "monthly"; syncStatic();
+  el.categoryInput.value = cats.some(c => c.id === it.category) ? it.category : cats[0].id;
+  el.dateInput.value = it.nextDate || todayISO(); el.cancelEditBtn.style.display = "inline-block";
+  document.getElementById("formCard").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+function resetForm() { editId = null; el.subForm.reset(); el.dateInput.value = todayISO(); el.cancelEditBtn.style.display = "none"; syncStatic(); }
+
+el.subForm.addEventListener("submit", (e) => {
+  e.preventDefault(); errBox.style.display = "none";
+  const rawName = (el.nameInput.value || "").trim(), amount = parseFloat(el.amountInput.value);
+  const cycle = el.cycleInput.value === "yearly" ? "yearly" : "monthly";
+  const category = el.categoryInput.value || cats[0].id, nextDate = el.dateInput.value || todayISO();
+  if (!rawName || Number.isNaN(amount)) return;
+  if (editId) items = items.map(x => x.id === editId ? { ...x, name: rawName, amount, cycle, category, nextDate } : x);
+  else items.unshift({ id: uid(), name: rawName, amount, cycle, category, nextDate });
+  saveItems(); resetForm(); render();
+});
+
+el.catForm.addEventListener("submit", (e) => {
+  e.preventDefault(); const label = (el.newCatName.value || "").trim(); if (!label) return;
+  const id = "cat_" + Date.now().toString(36);
+  cats.push({ id, namePl: label, nameEn: label, color: el.newCatColor.value || "#ec4899" });
+  saveCats(); el.newCatName.value = ""; el.categoryInput.value = id; syncStatic(); renderCatsModal(); render();
+});
+
+document.getElementById("openCatsBtn").addEventListener("click", openCats);
+el.cancelEditBtn.addEventListener("click", resetForm);
+el.langSelect.addEventListener("change", (e) => { prefs.lang = e.target.value; savePrefs(); syncStatic(); render(); });
+el.currSelect.addEventListener("change", (e) => { prefs.curr = e.target.value; savePrefs(); render(); });
+el.sortBy.addEventListener("change", render); el.filterCat.addEventListener("change", render);
+
+document.getElementById("resetDemoBtn").addEventListener("click", () => { cats = defaultCats(); items = demoItems(); editId = null; saveCats(); saveItems(); resetForm(); render(); });
+document.getElementById("exportJsonBtn").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ cats, items }, null, 2)], { type: "application/json" })); a.download = "subtracker.json"; a.click(); });
+document.getElementById("exportCsvBtn").addEventListener("click", () => {
+  const rows = [["Name","Amount","Cycle","Category","NextDate","Yearly"], ...items.map(x => [x.name, x.amount, x.cycle, catLabel(findCat(x.category)), x.nextDate, yearly(x).toFixed(2)])];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "subtracker.csv"; a.click();
+});
+document.getElementById("importFile").addEventListener("change", async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try { const data = JSON.parse(await f.text()); if (Array.isArray(data)) items = data; else if (data && Array.isArray(data.items)) { items = data.items; if (Array.isArray(data.cats) && data.cats.length) { cats = data.cats; saveCats(); } } saveItems(); syncStatic(); render(); }
+  catch (err) { showErr("Import JSON: " + err.message); }
+});
+
+el.dateInput.value = todayISO();
+syncStatic();
+render();
+</script>
+</body>
+</html>
