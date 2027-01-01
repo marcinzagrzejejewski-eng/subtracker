@@ -59,6 +59,22 @@ small{color:var(--muted)}
 @media(max-width:850px){.formGrid{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){body{padding:12px 10px 40px}.formGrid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}.itemRight{width:100%;justify-content:space-between;border-top:1px solid var(--border);padding-top:8px}.grid{grid-template-columns:1fr 1fr}.day{min-height:62px;padding:4px}.dayTotal{font-size:.62rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Uporządkowanie interfejsu: najważniejsze czynności na wierzchu */
+.advancedFields,.filterDetails,.dataDetails{border-top:1px solid var(--border);padding-top:12px}
+.advancedFields{grid-column:1/-1;margin-top:2px}
+.advancedFields summary,.filterDetails summary,.dataDetails summary{cursor:pointer;font-weight:700;color:var(--text);padding:4px 0;list-style-position:inside}
+.advancedGrid{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.navigationCard{display:grid;gap:12px}
+.filterDetails{margin-top:2px}
+.filterRow{padding-top:10px}
+.filterRow .field{min-width:180px}
+.dataDetails summary{font-size:.95rem}
+.dataActions{margin:12px 0 6px}
+.importLabel{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:11px;padding:7px 10px;color:var(--text);font-size:.82rem;font-weight:700}
+.formActions{margin-top:4px}
+@media(max-width:600px){.advancedGrid{grid-template-columns:1fr 1fr}.tabs{display:grid;grid-template-columns:1fr;width:100%}.tabs button{text-align:left}.filterRow{display:grid;grid-template-columns:1fr 1fr}.filterRow .field{min-width:0}}
+
 </style>
 </head>
 <body>
@@ -93,17 +109,33 @@ small{color:var(--muted)}
       <label>Cykl<select id="cycle"><option value="monthly">Miesięcznie</option><option value="yearly">Rocznie</option><option value="weekly">Tygodniowo</option></select></label>
       <label>Kategoria<select id="category"></select></label>
       <label>Następna płatność<input id="date" type="date" required></label>
-      <label>Priorytet<select id="priority"><option value="essential">Niezbędna</option><option value="useful" selected>Przydatna</option><option value="optional">Opcjonalna</option></select></label>
-      <label>Waluta ceny<select id="itemCurrency"><option>PLN</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
-      <label>Limit / budżet (opcjonalnie)<input id="budget" type="number" min="0" step=".01" placeholder="np. 300"></label>
+      <details class="advancedFields">
+        <summary>Ustawienia dodatkowe <span class="muted">(opcjonalne)</span></summary>
+        <div class="formGrid advancedGrid">
+          <label>Priorytet<select id="priority"><option value="essential">Niezbędna</option><option value="useful" selected>Przydatna</option><option value="optional">Opcjonalna</option></select></label>
+          <label>Waluta ceny<select id="itemCurrency"><option>PLN</option><option>EUR</option><option>USD</option><option>GBP</option></select></label>
+          <label>Limit / budżet<input id="budget" type="number" min="0" step=".01" placeholder="np. 300"></label>
+        </div>
+      </details>
       <div class="formActions"><button type="submit" id="saveBtn">Dodaj subskrypcję</button><button type="button" class="secondary" id="cancelEdit" hidden>Anuluj edycję</button></div>
     </form>
   </section>
 
-  <div class="toolbar">
-    <div class="tabs"><button class="tab active" data-view="list">Subskrypcje</button><button class="tab" data-view="calendar">Kalendarz</button><button class="tab" data-view="insights">Analiza i oszczędności</button></div>
-    <div class="row"><select id="filter"><option value="all">Wszystkie kategorie</option></select><select id="sort"><option value="date">Termin płatności</option><option value="cost">Koszt roczny</option><option value="name">Nazwa A–Z</option></select></div>
-  </div>
+  <section class="card navigationCard">
+    <div class="sectionHead"><h2>Widok</h2><span class="muted">Wybierz, co chcesz sprawdzić</span></div>
+    <div class="tabs">
+      <button class="tab active" data-view="list">📋 Subskrypcje</button>
+      <button class="tab" data-view="calendar">📅 Kalendarz płatności</button>
+      <button class="tab" data-view="insights">📊 Analiza i oszczędności</button>
+    </div>
+    <details class="filterDetails">
+      <summary>Filtruj i sortuj listę</summary>
+      <div class="row filterRow">
+        <label class="field">Kategoria<select id="filter"><option value="all">Wszystkie kategorie</option></select></label>
+        <label class="field">Kolejność<select id="sort"><option value="date">Najbliższa płatność</option><option value="cost">Najwyższy koszt roczny</option><option value="name">Nazwa A–Z</option></select></label>
+      </div>
+    </details>
+  </section>
   <section id="listView" class="list"></section>
 
   <section id="calendarView" class="card" hidden>
@@ -123,11 +155,19 @@ small{color:var(--muted)}
     <div class="card" style="grid-column:1/-1"><h2>Historia zmian cen</h2><p class="muted">Każda zmiana kwoty podczas edycji zapisuje poprzednią cenę i datę.</p><div id="priceHistory"></div></div>
   </section>
 
-  <section class="card">
-    <div class="sectionHead"><h2>Dane i kopie zapasowe</h2><div class="row"><button id="exportJson" class="secondary small">Eksport kopii JSON</button><button id="exportCsv" class="secondary small">Eksport CSV</button><label class="secondary small" style="cursor:pointer">Import JSON <input type="file" id="importFile" accept=".json,application/json" hidden></label><button id="notifyBtn" class="secondary small">Włącz przypomnienia</button></div></div>
+  <details class="card dataDetails">
+    <summary><strong>Dane, kopie zapasowe i przypomnienia</strong><span class="muted"> · opcje zaawansowane</span></summary>
+    <div class="sectionHead dataActions">
+      <div class="row">
+        <button id="exportJson" class="secondary small">Eksport kopii JSON</button>
+        <button id="exportCsv" class="secondary small">Eksport CSV</button>
+        <label class="secondary small importLabel">Import JSON <input type="file" id="importFile" accept=".json,application/json" hidden></label>
+        <button id="notifyBtn" class="secondary small">Włącz przypomnienia</button>
+      </div>
+    </div>
     <div class="muted" id="backupInfo">Dane są przechowywane lokalnie w tej przeglądarce. Eksportuj kopię, aby uniknąć ich utraty.</div>
     <div class="row" style="margin-top:12px"><button id="demoBtn" class="secondary small">Załaduj dane przykładowe</button><button id="clearBtn" class="danger small">Usuń wszystkie dane</button></div>
-  </section>
+  </details>
   <footer class="muted">SubTracker 2.0 · działa lokalnie · kursy walut są pobierane online, a bez internetu prezentowane są wartości w walucie pozycji.</footer>
 </div>
 
@@ -179,7 +219,7 @@ const sorted=[...items].sort((a,b)=>a.nextDate.localeCompare(b.nextDate));const 
 const within=(n)=>items.filter(x=>{const d=daysBetween(x.nextDate,today());return d>=0&&d<=n});$("next7").textContent=within(7).length;$("next30").textContent=currencyFmt(within(30).reduce((s,x)=>s+(converted(x.amount,x.currency)||0),0));
 const mix=cats.map(c=>({c,v:items.filter(x=>x.category===c.id).reduce((s,x)=>s+(annual(x)||0),0)})).filter(x=>x.v>0);$("mixBar").innerHTML=mix.map(m=>`<span style="width:${total?m.v/total*100:0}%;background:${esc(m.c.color)}"></span>`).join("");$("legend").innerHTML=mix.map(m=>`<span><i class="dot" style="background:${esc(m.c.color)}"></i>${esc(m.c.name)} ${total?Math.round(m.v/total*100):0}%</span>`).join("");
 renderList();renderInsights();if(view==="calendar")renderCalendar()}
-function renderList(){const f=$("filter").value;let rows=items.filter(x=>f==="all"||x.category===f);rows.sort((a,b)=>$("sort").value==="cost"?(annual(b)||0)-(annual(a)||0):$("sort").value==="name"?a.name.localeCompare(b.name,"pl"):a.nextDate.localeCompare(b.nextDate));$("listView").innerHTML=rows.length?rows.map(x=>{const d=daysBetween(x.nextDate,today()),c=category(x.category),p=x.priority==="optional"?"Opcjonalna":x.priority==="essential"?"Niezbędna":"Przydatna";return `<article class="item"><div><div class="itemTitle"><i class="dot" style="background:${esc(c.color)}"></i><strong>${esc(x.name)}</strong><span class="badge">${esc(c.name)}</span><span class="badge">${p}</span></div><div class="muted" style="margin-top:6px">${x.nextDate} · <span class="badge ${d<=7?"warn":""}">${d===0?"Dzisiaj":d<0?"Zaległa":`za ${d} dni`}</span></div></div><div class="itemRight"><div class="price"><strong>${money(annualOriginal(x),x.currency)} / rok</strong><div class="muted">${money(x.amount,x.currency)} / ${x.cycle==="yearly"?"rok":x.cycle==="weekly"?"tydzień":"miesiąc"}</div></div><div class="row"><button class="secondary small" data-edit="${esc(x.id)}" aria-label="Edytuj ${esc(x.name)}">✎</button><button class="danger small" data-delete="${esc(x.id)}" aria-label="Usuń ${esc(x.name)}">✕</button></div></div></article>`}).join(""):'<div class="card empty">Brak subskrypcji. Dodaj pierwszą pozycję powyżej.</div>'}
+function renderList(){const f=$("filter").value;let rows=items.filter(x=>f==="all"||x.category===f);rows.sort((a,b)=>$("sort").value==="cost"?(annual(b)||0)-(annual(a)||0):$("sort").value==="name"?a.name.localeCompare(b.name,"pl"):a.nextDate.localeCompare(b.nextDate));$("listView").innerHTML=rows.length?rows.map(x=>{const d=daysBetween(x.nextDate,today()),c=category(x.category),p=x.priority==="optional"?"Opcjonalna":x.priority==="essential"?"Niezbędna":"Przydatna";return `<article class="item"><div><div class="itemTitle"><i class="dot" style="background:${esc(c.color)}"></i><strong>${esc(x.name)}</strong><span class="badge">${esc(c.name)}</span><span class="badge">${p}</span></div><div class="muted" style="margin-top:6px">${x.nextDate} · <span class="badge ${d<=7?"warn":""}">${d===0?"Dzisiaj":d<0?"Zaległa":`za ${d} dni`}</span></div></div><div class="itemRight"><div class="price"><strong>${money(yearlyOriginal(x),x.currency)} / rok</strong><div class="muted">${money(x.amount,x.currency)} / ${x.cycle==="yearly"?"rok":x.cycle==="weekly"?"tydzień":"miesiąc"}</div></div><div class="row"><button class="secondary small" data-edit="${esc(x.id)}" aria-label="Edytuj ${esc(x.name)}">✎</button><button class="danger small" data-delete="${esc(x.id)}" aria-label="Usuń ${esc(x.name)}">✕</button></div></div></article>`}).join(""):'<div class="card empty">Brak subskrypcji. Dodaj pierwszą pozycję powyżej.</div>'}
 function renderInsights(){const opt=items.filter(x=>x.priority==="optional").reduce((s,x)=>s+(annual(x)||0),0),all=items.filter(x=>x.priority!=="essential").reduce((s,x)=>s+(annual(x)||0),0);$("optionalSaving").textContent=currencyFmt(opt);$("allSaving").textContent=currencyFmt(all);$("simulation").innerHTML=items.map(x=>`<label class="row" style="justify-content:space-between;margin:8px 0"><span><input type="checkbox" class="simulate" data-id="${esc(x.id)}"> ${esc(x.name)}</span><strong>${annual(x)===null?"kurs niedostępny":currencyFmt(annual(x))+"/rok"}</strong></label>`).join("")+'<div class="notice" id="simTotal">Zaznacz pozycje, aby policzyć możliwe oszczędności.</div>';
 $("categoryAnalysis").innerHTML=cats.map(c=>{const v=items.filter(x=>x.category===c.id).reduce((s,x)=>s+(annual(x)||0),0);return v?`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span><i class="dot" style="background:${esc(c.color)}"></i> ${esc(c.name)}</span><b>${currencyFmt(v)}/rok</b></div><progress max="${Math.max(1,items.reduce((s,x)=>s+(annual(x)||0),0))}" value="${v}"></progress></div>`:""}).join("")||'<p class="muted">Brak danych.</p>';
 const monthlyTotal=items.reduce((s,x)=>s+(monthly(x)||0),0),budgets=items.filter(x=>x.budget>0);$("budgetAnalysis").innerHTML=budgets.length?budgets.map(x=>{const m=monthly(x),b=converted(x.budget,x.currency);return `<p>${esc(x.name)}: ${m===null||b===null?"Brak kursu":currencyFmt(m)+" / "+currencyFmt(b)+" limit"} ${m>b?'<span class="badge bad">Przekroczony</span>':'<span class="badge good">W limicie</span>'}</p>`}).join(""):`Łączny szacowany koszt miesięczny: <strong>${currencyFmt(monthlyTotal)}</strong>. Dodaj limit w formularzu, aby monitorować konkretną pozycję.`;
