@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c18">
-<title>SubTracker 2.0</title>
+<title>SubTracker 2.2</title>
 <style>
 :root{--bg:#060a14;--panel:rgba(18,28,52,.9);--panel2:rgba(6,10,20,.58);--text:#f8fafc;--muted:#94a3b8;--accent:#22d3ee;--accent2:#818cf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--border:rgba(148,163,184,.2);--shadow:0 18px 42px #0006}
 *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -75,13 +75,88 @@ small{color:var(--muted)}
 .formActions{margin-top:4px}
 @media(max-width:600px){.advancedGrid{grid-template-columns:1fr 1fr}.tabs{display:grid;grid-template-columns:1fr;width:100%}.tabs button{text-align:left}.filterRow{display:grid;grid-template-columns:1fr 1fr}.filterRow .field{min-width:0}}
 
+
+/* SubTracker 2.2 – usprawnienia UX */
+:root{scroll-behavior:smooth}
+button,input,select{min-height:42px}
+button{transition:transform .15s ease,filter .15s ease}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.card{min-width:0}
+.formCard{border-color:#22d3ee55}
+.formCard .sectionHead{align-items:flex-start}
+.formGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.formGrid>label:first-child{grid-column:span 2}
+.formGrid label small{font-size:.72rem;line-height:1.3}
+.formGrid input,.formGrid select{min-height:44px}
+.advancedFields{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
+.advancedFields summary{list-style:none}
+.advancedFields summary::-webkit-details-marker{display:none}
+.advancedFields summary:after{content:"＋";float:right;color:var(--accent);font-weight:900}
+.advancedFields[open] summary:after{content:"−"}
+.formActions button{min-height:44px;padding-inline:18px}
+.navigationCard{gap:14px}
+.navigationCard .sectionHead{margin-bottom:0}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabs .tab{min-height:48px;padding:10px 12px;border-radius:13px}
+.listTools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.searchBox{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--panel2);color:var(--muted)}
+.searchBox span{font-size:1.35rem}
+.searchBox input{width:100%;min-width:0;border:0;background:transparent;outline:0;box-shadow:none;padding:9px 0}
+.searchBox input:focus{outline:0}
+.filterDetails{border:1px solid var(--border);border-radius:12px;padding:9px 12px;min-width:190px}
+.filterDetails summary{list-style:none;white-space:nowrap}
+.filterDetails summary::-webkit-details-marker{display:none}
+.filterDetails[open]{background:var(--panel2)}
+.filterRow{align-items:end}
+.filterRow .field{min-width:155px}
+.listMeta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 2px 0}
+.list{min-width:0}
+.item{transition:border-color .15s ease,transform .15s ease}
+.item:hover{border-color:#22d3ee88;transform:translateY(-1px)}
+.itemTitle strong{font-size:1rem}
+.itemRight{gap:14px}
+.itemActions button{min-width:76px}
+.itemAction{display:inline-flex;align-items:center;gap:5px}
+.empty{display:grid;gap:10px;justify-items:center}
+.empty strong{color:var(--text);font-size:1.05rem}
+.empty button{margin-top:3px}
+.day:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dataDetails{margin-top:2px}
+.dataDetails summary{list-style:none}
+.dataDetails summary::-webkit-details-marker{display:none}
+.dataDetails summary:after{content:"＋";float:right;color:var(--accent)}
+.dataDetails[open] summary:after{content:"−"}
+@media(max-width:850px){
+ .formGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .formGrid>label:first-child{grid-column:span 2}
+ .listTools{grid-template-columns:1fr}
+ .filterDetails{width:100%}
+}
+@media(max-width:600px){
+ .tabs{grid-template-columns:1fr}
+ .tabs .tab{text-align:left}
+ .formGrid{grid-template-columns:1fr 1fr}
+ .formGrid>label:first-child{grid-column:span 2}
+ .advancedGrid{grid-template-columns:1fr 1fr}
+ .filterRow{display:grid;grid-template-columns:1fr 1fr}
+ .filterRow .field{min-width:0}
+ .listMeta{align-items:flex-start;flex-direction:column;gap:2px}
+ .itemRight{align-items:center}
+ .itemActions button{min-width:0}
+}
+@media(max-width:390px){
+ .grid{grid-template-columns:1fr 1fr}
+ .advancedGrid,.filterRow{grid-template-columns:1fr}
+ .itemRight{flex-wrap:wrap}
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <div id="error" class="error" role="alert"></div>
   <header>
-    <div class="brand"><div class="logo">◉</div><div><h1>SubTracker <span class="badge">2.0</span></h1><div class="muted">Twoje centrum zarządzania kosztami cyklicznymi</div></div></div>
+    <div class="brand"><div class="logo">◉</div><div><h1>SubTracker <span class="badge">2.2</span></h1><div class="muted">Twoje centrum zarządzania kosztami cyklicznymi</div></div></div>
     <div class="controls">
       <select id="currency" aria-label="Waluta prezentacji"><option>PLN</option><option>EUR</option><option>USD</option><option>GBP</option></select>
       <button id="themeBtn" class="secondary small" type="button">☀ Jasny</button>
@@ -101,14 +176,14 @@ small{color:var(--muted)}
     <div class="mix" id="mixBar"></div><div class="legend" id="legend"></div>
   </section>
 
-  <section class="card">
-    <div class="sectionHead"><h2 id="formHeading">Dodaj subskrypcję</h2><span class="badge" id="editingBadge" hidden>Tryb edycji</span></div>
+  <section class="card formCard">
+    <div class="sectionHead"><div><h2 id="formHeading">＋ Dodaj subskrypcję</h2><div class="muted">Uzupełnij podstawowe informacje. Resztę możesz ustawić później.</div></div><span class="badge" id="editingBadge" hidden>Tryb edycji</span></div>
     <form id="subForm" class="formGrid">
       <label>Nazwa<input id="name" maxlength="80" placeholder="np. Netflix" required></label>
-      <label>Kwota<input id="amount" type="number" min="0.01" step="0.01" placeholder="49.99" required></label>
+      <label>Kwota płatności<input id="amount" type="number" min="0.01" step="0.01" placeholder="np. 49,99" required><small>Kwota za wybrany cykl</small></label>
       <label>Cykl<select id="cycle"><option value="monthly">Miesięcznie</option><option value="yearly">Rocznie</option><option value="weekly">Tygodniowo</option></select></label>
       <label>Kategoria<select id="category"></select></label>
-      <label>Następna płatność<input id="date" type="date" required></label>
+      <label>Następna płatność<input id="date" type="date" required><small>Najbliższy termin obciążenia</small></label>
       <details class="advancedFields">
         <summary>Ustawienia dodatkowe <span class="muted">(opcjonalne)</span></summary>
         <div class="formGrid advancedGrid">
@@ -128,13 +203,18 @@ small{color:var(--muted)}
       <button class="tab" data-view="calendar">📅 Kalendarz płatności</button>
       <button class="tab" data-view="insights">📊 Analiza i oszczędności</button>
     </div>
-    <details class="filterDetails">
-      <summary>Filtruj i sortuj listę</summary>
-      <div class="row filterRow">
-        <label class="field">Kategoria<select id="filter"><option value="all">Wszystkie kategorie</option></select></label>
-        <label class="field">Kolejność<select id="sort"><option value="date">Najbliższa płatność</option><option value="cost">Najwyższy koszt roczny</option><option value="name">Nazwa A–Z</option></select></label>
-      </div>
-    </details>
+    <div class="listTools">
+      <label class="searchBox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Szukaj subskrypcji…" autocomplete="off" aria-label="Szukaj subskrypcji"></label>
+      <details class="filterDetails">
+        <summary>⚙ Filtry i sortowanie</summary>
+        <div class="row filterRow">
+          <label class="field">Kategoria<select id="filter"><option value="all">Wszystkie kategorie</option></select></label>
+          <label class="field">Kolejność<select id="sort"><option value="date">Najbliższa płatność</option><option value="cost">Najwyższy koszt roczny</option><option value="name">Nazwa A–Z</option></select></label>
+          <button type="button" class="secondary small" id="resetFilters">Wyczyść filtry</button>
+        </div>
+      </details>
+    </div>
+    <div class="listMeta"><strong id="listCount">Twoje subskrypcje</strong><span class="muted" id="listHint"></span></div>
   </section>
   <section id="listView" class="list"></section>
 
@@ -143,7 +223,7 @@ small{color:var(--muted)}
     <div class="calendar" id="calendar"></div><div id="dayDetails" class="notice" style="margin-top:12px">Wybierz dzień, aby zobaczyć płatności.</div>
   </section>
 
-  <section id="insightsView" class="two" hidden>
+  <section id="insightsView" class="two" hidden aria-label="Analiza kosztów i oszczędności">
     <div class="card"><h2>Potencjalne oszczędności</h2><p class="muted">Symulacja rezygnacji z pozycji oznaczonych jako opcjonalne lub przydatne. Nic nie zostanie usunięte.</p>
       <div class="kpi"><div class="muted">Oszczędność roczna – opcjonalne</div><b id="optionalSaving">—</b></div>
       <div class="kpi" style="margin-top:8px"><div class="muted">Oszczędność roczna – przydatne + opcjonalne</div><b id="allSaving">—</b></div>
@@ -168,7 +248,7 @@ small{color:var(--muted)}
     <div class="muted" id="backupInfo">Dane są przechowywane lokalnie w tej przeglądarce. Eksportuj kopię, aby uniknąć ich utraty.</div>
     <div class="row" style="margin-top:12px"><button id="demoBtn" class="secondary small">Załaduj dane przykładowe</button><button id="clearBtn" class="danger small">Usuń wszystkie dane</button></div>
   </details>
-  <footer class="muted">SubTracker 2.0 · działa lokalnie · kursy walut są pobierane online, a bez internetu prezentowane są wartości w walucie pozycji.</footer>
+  <footer class="muted">SubTracker 2.2 · dane są przechowywane w tej przeglądarce · kursy walut wymagają połączenia z internetem.</footer>
 </div>
 
 <div class="modalBg" id="catsModal" role="dialog" aria-modal="true" aria-labelledby="catsTitle">
@@ -219,7 +299,7 @@ const sorted=[...items].sort((a,b)=>a.nextDate.localeCompare(b.nextDate));const 
 const within=(n)=>items.filter(x=>{const d=daysBetween(x.nextDate,today());return d>=0&&d<=n});$("next7").textContent=within(7).length;$("next30").textContent=currencyFmt(within(30).reduce((s,x)=>s+(converted(x.amount,x.currency)||0),0));
 const mix=cats.map(c=>({c,v:items.filter(x=>x.category===c.id).reduce((s,x)=>s+(annual(x)||0),0)})).filter(x=>x.v>0);$("mixBar").innerHTML=mix.map(m=>`<span style="width:${total?m.v/total*100:0}%;background:${esc(m.c.color)}"></span>`).join("");$("legend").innerHTML=mix.map(m=>`<span><i class="dot" style="background:${esc(m.c.color)}"></i>${esc(m.c.name)} ${total?Math.round(m.v/total*100):0}%</span>`).join("");
 renderList();renderInsights();if(view==="calendar")renderCalendar()}
-function renderList(){const f=$("filter").value;let rows=items.filter(x=>f==="all"||x.category===f);rows.sort((a,b)=>$("sort").value==="cost"?(annual(b)||0)-(annual(a)||0):$("sort").value==="name"?a.name.localeCompare(b.name,"pl"):a.nextDate.localeCompare(b.nextDate));$("listView").innerHTML=rows.length?rows.map(x=>{const d=daysBetween(x.nextDate,today()),c=category(x.category),p=x.priority==="optional"?"Opcjonalna":x.priority==="essential"?"Niezbędna":"Przydatna";return `<article class="item"><div><div class="itemTitle"><i class="dot" style="background:${esc(c.color)}"></i><strong>${esc(x.name)}</strong><span class="badge">${esc(c.name)}</span><span class="badge">${p}</span></div><div class="muted" style="margin-top:6px">${x.nextDate} · <span class="badge ${d<=7?"warn":""}">${d===0?"Dzisiaj":d<0?"Zaległa":`za ${d} dni`}</span></div></div><div class="itemRight"><div class="price"><strong>${money(yearlyOriginal(x),x.currency)} / rok</strong><div class="muted">${money(x.amount,x.currency)} / ${x.cycle==="yearly"?"rok":x.cycle==="weekly"?"tydzień":"miesiąc"}</div></div><div class="row"><button class="secondary small" data-edit="${esc(x.id)}" aria-label="Edytuj ${esc(x.name)}">✎</button><button class="danger small" data-delete="${esc(x.id)}" aria-label="Usuń ${esc(x.name)}">✕</button></div></div></article>`}).join(""):'<div class="card empty">Brak subskrypcji. Dodaj pierwszą pozycję powyżej.</div>'}
+function renderList(){const f=$("filter").value,q=($("search")?.value||"").trim().toLocaleLowerCase("pl-PL");let rows=items.filter(x=>(f==="all"||x.category===f)&&(!q||x.name.toLocaleLowerCase("pl-PL").includes(q)||category(x.category).name.toLocaleLowerCase("pl-PL").includes(q)));rows.sort((a,b)=>$("sort").value==="cost"?(annual(b)||0)-(annual(a)||0):$("sort").value==="name"?a.name.localeCompare(b.name,"pl"):a.nextDate.localeCompare(b.nextDate));$("listCount").textContent=`${rows.length} z ${items.length} subskrypcji`; $("listHint").textContent=rows.length===1?"1 pozycja":rows.length>1?`${rows.length} pozycji`:""; $("listView").innerHTML=rows.length?rows.map(x=>{const d=daysBetween(x.nextDate,today()),c=category(x.category),p=x.priority==="optional"?"Opcjonalna":x.priority==="essential"?"Niezbędna":"Przydatna";return `<article class="item"><div><div class="itemTitle"><i class="dot" style="background:${esc(c.color)}"></i><strong>${esc(x.name)}</strong><span class="badge">${esc(c.name)}</span><span class="badge">${p}</span></div><div class="muted" style="margin-top:6px">${x.nextDate} · <span class="badge ${d<=7?"warn":""}">${d===0?"Dzisiaj":d<0?"Zaległa":`za ${d} dni`}</span></div></div><div class="itemRight"><div class="price"><strong>${money(yearlyOriginal(x),x.currency)} / rok</strong><div class="muted">${money(x.amount,x.currency)} / ${x.cycle==="yearly"?"rok":x.cycle==="weekly"?"tydzień":"miesiąc"}</div></div><div class="row itemActions"><button class="secondary small itemAction" data-edit="${esc(x.id)}" aria-label="Edytuj ${esc(x.name)}">✎ <span>Edytuj</span></button><button class="danger small itemAction" data-delete="${esc(x.id)}" aria-label="Usuń ${esc(x.name)}">× <span>Usuń</span></button></div></div></article>`}).join(""):`<div class="card empty"><strong>${items.length?"Nie znaleziono subskrypcji":"Twoja lista jest jeszcze pusta"}</strong><span>${items.length?"Zmień wyszukiwanie lub wyczyść filtry.":"Dodaj pierwszą subskrypcję za pomocą formularza powyżej."}</span>${items.length?'<button class="secondary small" type="button" id="emptyReset">Wyczyść filtry</button>':''}</div>`}
 function renderInsights(){const opt=items.filter(x=>x.priority==="optional").reduce((s,x)=>s+(annual(x)||0),0),all=items.filter(x=>x.priority!=="essential").reduce((s,x)=>s+(annual(x)||0),0);$("optionalSaving").textContent=currencyFmt(opt);$("allSaving").textContent=currencyFmt(all);$("simulation").innerHTML=items.map(x=>`<label class="row" style="justify-content:space-between;margin:8px 0"><span><input type="checkbox" class="simulate" data-id="${esc(x.id)}"> ${esc(x.name)}</span><strong>${annual(x)===null?"kurs niedostępny":currencyFmt(annual(x))+"/rok"}</strong></label>`).join("")+'<div class="notice" id="simTotal">Zaznacz pozycje, aby policzyć możliwe oszczędności.</div>';
 $("categoryAnalysis").innerHTML=cats.map(c=>{const v=items.filter(x=>x.category===c.id).reduce((s,x)=>s+(annual(x)||0),0);return v?`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span><i class="dot" style="background:${esc(c.color)}"></i> ${esc(c.name)}</span><b>${currencyFmt(v)}/rok</b></div><progress max="${Math.max(1,items.reduce((s,x)=>s+(annual(x)||0),0))}" value="${v}"></progress></div>`:""}).join("")||'<p class="muted">Brak danych.</p>';
 const monthlyTotal=items.reduce((s,x)=>s+(monthly(x)||0),0),budgets=items.filter(x=>x.budget>0);$("budgetAnalysis").innerHTML=budgets.length?budgets.map(x=>{const m=monthly(x),b=converted(x.budget,x.currency);return `<p>${esc(x.name)}: ${m===null||b===null?"Brak kursu":currencyFmt(m)+" / "+currencyFmt(b)+" limit"} ${m>b?'<span class="badge bad">Przekroczony</span>':'<span class="badge good">W limicie</span>'}</p>`}).join(""):`Łączny szacowany koszt miesięczny: <strong>${currencyFmt(monthlyTotal)}</strong>. Dodaj limit w formularzu, aby monitorować konkretną pozycję.`;
@@ -227,8 +307,8 @@ const h=items.flatMap(x=>(x.priceHistory||[]).map(p=>({name:x.name,...p}))).conc
 function renderCalendar(){const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();$("monthLabel").textContent=first.toLocaleDateString("pl-PL",{month:"long",year:"numeric"});let html=["Pn","Wt","Śr","Cz","Pt","So","Nd"].map(x=>`<div class="dayName">${x}</div>`).join("");for(let i=0;i<offset;i++)html+='<div class="day dim"></div>';for(let d=1;d<=days;d++){const date=iso(new Date(y,m,d)),due=items.filter(x=>x.nextDate===date),sum=due.reduce((s,x)=>s+(converted(x.amount,x.currency)||0),0);html+=`<button class="day ${date===today()?"today":""} ${date===selectedDay?"selected":""}" data-day="${date}"><strong>${d}</strong>${due.length?`<div class="dayTotal">${currencyFmt(sum)}</div><small>${due.length} płatn.</small>`:""}</button>`} $("calendar").innerHTML=html;showDay(selectedDay)}
 function showDay(date){selectedDay=date;const due=items.filter(x=>x.nextDate===date);$("dayDetails").innerHTML=`<strong>${date}</strong><br>${due.length?due.map(x=>`${esc(x.name)} — ${money(x.amount,x.currency)}`).join("<br>"):"Brak zaplanowanych płatności."}`}
 function setView(v){view=v;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("listView").hidden=v!=="list";$("calendarView").hidden=v!=="calendar";$("insightsView").hidden=v!=="insights";if(v==="calendar")renderCalendar()}
-function resetForm(){editId=null;$("subForm").reset();$("date").value=today();$("itemCurrency").value=prefs.currency;$("formHeading").textContent="Dodaj subskrypcję";$("saveBtn").textContent="Dodaj subskrypcję";$("editingBadge").hidden=true;$("cancelEdit").hidden=true}
-function edit(id){const x=items.find(a=>a.id===id);if(!x)return;editId=id;for(const [field,key] of [["name","name"],["amount","amount"],["cycle","cycle"],["category","category"],["date","nextDate"],["priority","priority"],["itemCurrency","currency"],["budget","budget"]])$(field).value=x[key]??"";$("formHeading").textContent="Edytuj subskrypcję";$("saveBtn").textContent="Zapisz zmiany";$("editingBadge").hidden=false;$("cancelEdit").hidden=false;$("formHeading").scrollIntoView({behavior:"smooth",block:"center"})}
+function resetForm(){editId=null;$("subForm").reset();$("date").value=today();$("itemCurrency").value=prefs.currency;$("formHeading").textContent="Dodaj subskrypcję";$("saveBtn").textContent="Dodaj subskrypcję";$("editingBadge").hidden=true;$("cancelEdit").hidden=true;$("subForm").querySelector(".advancedFields").open=false}
+function edit(id){const x=items.find(a=>a.id===id);if(!x)return;editId=id;for(const [field,key] of [["name","name"],["amount","amount"],["cycle","cycle"],["category","category"],["date","nextDate"],["priority","priority"],["itemCurrency","currency"],["budget","budget"]])$(field).value=x[key]??"";$("formHeading").textContent="Edytuj subskrypcję";$("subForm").querySelector(".advancedFields").open=true;$("saveBtn").textContent="Zapisz zmiany";$("editingBadge").hidden=false;$("cancelEdit").hidden=false;$("formHeading").scrollIntoView({behavior:"smooth",block:"center"})}
 $("subForm").addEventListener("submit",e=>{e.preventDefault();clearError();const name=$("name").value.trim(),amount=Number($("amount").value),nextDate=$("date").value;if(!name||!Number.isFinite(amount)||amount<=0||!nextDate){showError("Sprawdź nazwę, kwotę i datę płatności.");return}const data={name,amount,currency:$("itemCurrency").value,cycle:$("cycle").value,category:$("category").value,nextDate,priority:$("priority").value,budget:Number($("budget").value)||0};if(editId){items=items.map(x=>{if(x.id!==editId)return x;const old={...x};if(old.amount!==amount||old.currency!==data.currency){const p={date:today(),oldAmount:old.amount,newAmount:amount,currency:data.currency};history.push({name:old.name,...p});data.priceHistory=[...(old.priceHistory||[]),p]}else data.priceHistory=old.priceHistory||[];return {...old,...data}})}else items.unshift({id:uid(),...data,priceHistory:[]});save();resetForm();render()});
 $("listView").addEventListener("click",e=>{const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(ed)edit(ed.dataset.edit);if(del)askDelete(del.dataset.delete)});
 function askDelete(id){deleteId=id;$("confirmText").textContent="Czy na pewno usunąć tę subskrypcję?";$("confirmModal").classList.add("open");$("confirmYes").focus()}
@@ -237,6 +317,10 @@ $("cancelEdit").onclick=resetForm;
 $("currency").value=prefs.currency;$("currency").onchange=e=>{prefs.currency=e.target.value;save();render()};
 $("themeBtn").onclick=()=>{document.body.classList.toggle("light");prefs.theme=document.body.classList.contains("light")?"light":"dark";$("themeBtn").textContent=prefs.theme==="light"?"🌙 Ciemny":"☀ Jasny";save()};if(prefs.theme==="light")document.body.classList.add("light");$("themeBtn").textContent=prefs.theme==="light"?"🌙 Ciemny":"☀ Jasny";
 $("filter").onchange=renderList;$("sort").onchange=renderList;
+$("search").addEventListener("input",renderList);
+function resetFilters(){$("search").value="";$("filter").value="all";$("sort").value="date";renderList()}
+$("resetFilters").onclick=resetFilters;
+$("listView").addEventListener("click",e=>{if(e.target.closest("#emptyReset"))resetFilters()});
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $("prevMonth").onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};$("nextMonth").onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
 $("calendar").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(b){selectedDay=b.dataset.day;renderCalendar()}});
