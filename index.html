@@ -4,590 +4,223 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#090d1a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SubTracker" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>SubTracker</title>
   <style>
     :root {
-      --bg: #070b16;
-      --card: rgba(19, 28, 54, 0.86);
-      --card-2: rgba(255, 255, 255, 0.04);
-      --muted: #94a3b8;
-      --text: #f8fafc;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: rgba(255, 255, 255, 0.1);
+      --bg:#070b16; --card:rgba(19,28,54,.9); --card-2:rgba(255,255,255,.05);
+      --muted:#94a3b8; --text:#f8fafc; --accent:#38bdf8; --accent-2:#818cf8;
+      --warn:#f59e0b; --danger:#ef4444; --border:rgba(255,255,255,.12);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body {
-      margin: 0;
-      color: var(--text);
-      padding: 16px 16px 40px;
-      background:
-        radial-gradient(900px 420px at 15% -5%, rgba(56, 189, 248, 0.22), transparent 60%),
-        radial-gradient(750px 380px at 90% 5%, rgba(129, 140, 248, 0.18), transparent 60%),
-        var(--bg);
-      min-height: 100vh;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
-    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-dot {
-      width: 36px; height: 36px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-weight: 800; color: #051020; font-size: 1rem;
-      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.28);
-    }
-    h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: .84rem; }
-    .controls-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
-    }
-
-    /* HERO DASHBOARD */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      background:
-        linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.12) 55%, rgba(15, 23, 42, 0.92));
-      border: 1px solid rgba(125, 211, 252, 0.25);
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-    .hero-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: #bae6fd; font-weight: 600; }
-    .hero-big { font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; line-height: 1.05; }
-    .hero-sub { color: var(--muted); font-size: .88rem; margin-top: 6px; }
-    .next-pill {
-      background: rgba(7, 11, 22, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 14px;
-      min-width: 190px;
-    }
-    .next-pill .k { font-size: .74rem; color: var(--muted); }
-    .next-pill .v { font-size: 1rem; font-weight: 700; margin-top: 2px; color: #fef08a; }
-
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
-    .kpi-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .kpi-box .l { font-size: .76rem; color: var(--muted); }
-    .kpi-box .n { font-size: 1.25rem; font-weight: 750; margin-top: 3px; }
-
-    .mix-wrap { margin-top: 16px; }
-    .mix-bar {
-      height: 12px; border-radius: 999px; overflow: hidden;
-      display: flex; background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-    }
-    .mix-seg { height: 100%; transition: width .35s ease; }
-    .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-
-    .install-strip {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      padding: 12px 16px; border-radius: 16px;
-      background: linear-gradient(90deg, rgba(56,189,248,.14), rgba(34,197,94,.12));
-      border: 1px solid rgba(56,189,248,.28);
-    }
-
-    form { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
-    @media (max-width: 600px) { form { grid-template-columns: 1fr 1fr; } }
-    .form-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
-    input, select, button {
-      background: rgba(7, 11, 22, 0.85); color: var(--text); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; font-size: .92rem;
-    }
-    button {
-      background: linear-gradient(135deg, var(--accent), #7dd3fc);
-      color: #051221; font-weight: 750; border: 0; cursor: pointer;
-    }
-    button.ghost { background: rgba(255,255,255,0.03); color: var(--text); border: 1px solid var(--border); font-weight: 500; }
-    button.sm { padding: 7px 10px; font-size: .82rem; border-radius: 10px; }
-    .list { display: grid; gap: 8px; }
-    .item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
-    }
-    @media (max-width: 560px) { .item { flex-direction: column; align-items: flex-start; } .right { width: 100%; justify-content: space-between; } }
-    .item-title { font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .item-meta { font-size: .82rem; color: var(--muted); margin-top: 4px; }
-    .badge { font-size: .73rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
-    .soon { color: var(--warn); border-color: rgba(245,158,11,.45); }
-    .overdue { color: var(--danger); border-color: rgba(239,68,68,.45); }
-    .right { text-align: right; display: flex; align-items: center; gap: 10px; }
-    .actions { display: flex; gap: 6px; }
-    .price { font-weight: 750; white-space: nowrap; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    /* MODAL */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); backdrop-filter: blur(6px);
-      display: none; place-items: center; padding: 16px; z-index: 50;
-    }
-    .modal-bg.open { display: grid; }
-    .modal { max-width: 440px; width: 100%; }
-    .modal h3 { margin: 0 0 8px; }
-    .modal p { margin: 6px 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{margin:0;color:var(--text);padding:16px 16px 40px;background:radial-gradient(900px 420px at 15% -5%,rgba(56,189,248,.22),transparent 60%),var(--bg);min-height:100vh}
+    .wrap{max-width:760px;margin:0 auto;display:grid;gap:14px}
+    .header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:800;color:#051020}
+    h1{margin:0;font-size:1.35rem}
+    .sub{color:var(--muted);font-size:.84rem}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px}
+    .hero{background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(129,140,248,.12) 55%,rgba(15,23,42,.92))}
+    .hero-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .hero-big{font-size:2.4rem;font-weight:800;line-height:1.05;margin-top:4px}
+    .next-pill{background:rgba(7,11,22,.65);border:1px solid var(--border);border-radius:14px;padding:10px 14px;min-width:180px}
+    .next-pill .v{font-weight:700;color:#fef08a;margin-top:2px}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    @media(max-width:560px){.kpis{grid-template-columns:1fr}}
+    .kpi{background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:12px}
+    .kpi .n{font-size:1.2rem;font-weight:750;margin-top:3px}
+    .mix-bar{height:12px;border-radius:999px;overflow:hidden;display:flex;background:rgba(255,255,255,.06);margin-top:14px}
+    .legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px;font-size:.8rem;color:var(--muted)}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+    form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+    @media(max-width:600px){form{grid-template-columns:1fr 1fr}}
+    .actions-row{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+    input,select,button{background:rgba(7,11,22,.85);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:.92rem}
+    button{background:linear-gradient(135deg,var(--accent),#7dd3fc);color:#051221;font-weight:750;border:0;cursor:pointer}
+    button.ghost{background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--border);font-weight:500}
+    button.sm{padding:7px 10px;font-size:.82rem;border-radius:10px}
+    .list{display:grid;gap:8px}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+    @media(max-width:560px){.item{flex-direction:column;align-items:flex-start}.right{width:100%;justify-content:space-between}}
+    .badge{font-size:.73rem;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+    .soon{color:var(--warn);border-color:rgba(245,158,11,.45)}
+    .overdue{color:var(--danger);border-color:rgba(239,68,68,.45)}
+    .err{display:none;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5);color:#fecaca;padding:10px 12px;border-radius:12px;font-size:.85rem}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header">
-      <div class="brand">
-        <div class="logo-dot">S</div>
-        <div>
-          <h1>SubTracker</h1>
-          <div class="sub" id="subtitle"></div>
-        </div>
-      </div>
-      <div class="controls-top">
-        <select id="langSelect" aria-label="Language">
-          <option value="pl">PL</option>
-          <option value="en">EN</option>
-        </select>
-        <select id="currSelect" aria-label="Currency">
-          <option value="PLN">PLN (zł)</option>
-          <option value="EUR">EUR (€)</option>
-          <option value="USD">USD ($)</option>
-          <option value="GBP">GBP (£)</option>
-        </select>
-      </div>
+<div class="wrap">
+  <div class="err" id="errBox"></div>
+  <div class="header">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div><h1>SubTracker</h1><div class="sub" id="subtitle">Radar kosztów cyklicznych</div></div>
     </div>
+    <div class="row">
+      <select id="langSelect"><option value="pl">PL</option><option value="en">EN</option></select>
+      <select id="currSelect"><option value="PLN">PLN</option><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option></select>
+    </div>
+  </div>
 
-    <!-- HERO DASHBOARD -->
-    <section class="card hero">
-      <div class="hero-top">
-        <div>
-          <div class="hero-label" id="heroLabel"></div>
-          <div class="hero-big" id="kpiYear">0</div>
-          <div class="hero-sub" id="heroSub"></div>
-        </div>
-        <div class="next-pill">
-          <div class="k" id="nextLabel"></div>
-          <div class="v" id="nextVal">—</div>
-        </div>
-      </div>
-
-      <div class="kpis">
-        <div class="kpi-box"><div class="l" id="lblMonth"></div><div class="n" id="kpiMonth">0</div></div>
-        <div class="kpi-box"><div class="l" id="lblDay"></div><div class="n" id="kpiDay">0</div></div>
-        <div class="kpi-box"><div class="l" id="lblSoon"></div><div class="n" id="kpiSoon">0</div></div>
-      </div>
-
-      <div class="mix-wrap">
-        <div class="mix-bar" id="mixBar"></div>
-        <div class="legend" id="legend"></div>
-      </div>
-    </section>
-
-    <!-- INSTALL BANNER -->
-    <div class="install-strip" id="installStrip">
+  <section class="card hero">
+    <div class="hero-top">
       <div>
-        <strong id="installTitle"></strong>
-        <div class="sub" id="installDesc"></div>
+        <div class="sub" id="heroLabel">Łączne obciążenie roczne</div>
+        <div class="hero-big" id="kpiYear">0</div>
+        <div class="sub" id="heroSub">0 pozycji</div>
       </div>
-      <div class="row">
-        <button class="sm" id="installBtn" type="button"></button>
-        <button class="ghost sm" id="howInstallBtn" type="button"></button>
-      </div>
-    </div>
-
-    <!-- ADD / EDIT FORM -->
-    <section class="card">
-      <form id="subForm">
-        <input id="name" required />
-        <input id="amount" type="number" step="0.01" min="0" required />
-        <select id="cycle">
-          <option value="monthly"></option>
-          <option value="yearly"></option>
-        </select>
-        <select id="category"></select>
-        <input id="nextDate" type="date" required />
-        <div class="form-actions">
-          <button type="submit" id="submitBtn"></button>
-          <button type="button" class="ghost" id="cancelEditBtn" style="display:none;"></button>
-        </div>
-      </form>
-    </section>
-
-    <!-- TOOLBAR -->
-    <div class="toolbar">
-      <div class="row">
-        <select id="sortBy"></select>
-        <select id="filterCat"></select>
-      </div>
-      <div class="row">
-        <button class="ghost sm" id="exportCsvBtn" type="button"></button>
-        <button class="ghost sm" id="exportJsonBtn" type="button"></button>
-        <label class="ghost sm" style="cursor:pointer;">
-          <span id="importTxt"></span> <input id="importFile" type="file" accept="application/json" hidden />
-        </label>
-        <button class="ghost sm" id="resetDemoBtn" type="button"></button>
+      <div class="next-pill">
+        <div class="sub" id="nextLabel">Najbliższe odnowienie</div>
+        <div class="v" id="nextVal">—</div>
       </div>
     </div>
+    <div class="kpis">
+      <div class="kpi"><div class="sub" id="lblMonth">Średnio / mies.</div><div class="n" id="kpiMonth">0</div></div>
+      <div class="kpi"><div class="sub" id="lblDay">Koszt / dzień</div><div class="n" id="kpiDay">0</div></div>
+      <div class="kpi"><div class="sub" id="lblSoon">≤ 7 dni</div><div class="n" id="kpiSoon">0</div></div>
+    </div>
+    <div class="mix-bar" id="mixBar"></div>
+    <div class="legend" id="legend"></div>
+  </section>
 
-    <div class="list" id="list"></div>
-  </div>
-
-  <!-- INSTALL HELP MODAL -->
-  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
-    <div class="card modal">
-      <h3 id="modalTitle"></h3>
-      <p id="modalAndroid"></p>
-      <p id="modalIos"></p>
-      <div style="margin-top:12px;text-align:right;">
-        <button class="sm" type="button" onclick="closeModal()" id="modalClose"></button>
+  <section class="card">
+    <form id="subForm">
+      <input id="name" placeholder="Nazwa" required />
+      <input id="amount" type="number" step="0.01" min="0" placeholder="Kwota" required />
+      <select id="cycle"><option value="monthly">Miesięcznie</option><option value="yearly">Rocznie</option></select>
+      <select id="category"></select>
+      <input id="nextDate" type="date" required />
+      <div class="actions-row">
+        <button type="submit" id="submitBtn">Dodaj subskrypcję</button>
+        <button type="button" class="ghost" id="cancelEditBtn" style="display:none">Anuluj</button>
       </div>
+    </form>
+  </section>
+
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <select id="sortBy"></select>
+      <select id="filterCat"></select>
+    </div>
+    <div class="row">
+      <button class="ghost sm" id="exportCsvBtn" type="button">CSV</button>
+      <button class="ghost sm" id="exportJsonBtn" type="button">JSON</button>
+      <label class="ghost sm" style="cursor:pointer">Import <input id="importFile" type="file" accept="application/json" hidden /></label>
+      <button class="ghost sm" id="resetDemoBtn" type="button">Reset demo</button>
     </div>
   </div>
 
-  <script>
-    const KEY = "subtracker_items_v3";
-    const PREFS_KEY = "subtracker_prefs_v1";
-    const CAT_COLORS = { streaming: "#38bdf8", cloud: "#818cf8", work: "#22c55e", other: "#f59e0b" };
+  <div class="list" id="list"></div>
+</div>
 
-    const I18N = {
-      pl: {
-        subtitle: "Twój radar kosztów cyklicznych · offline PWA",
-        heroLabel: "Łączne obciążenie roczne",
-        heroSub: (count) => `Aktywnych pozycji: ${count} · zero kont i chmury`,
-        nextLabel: "Najbliższe odnowienie",
-        lblMonth: "Średnio / miesiąc",
-        lblDay: "Koszt / dzień",
-        lblSoon: "Za ≤ 7 dni",
-        installTitle: "Zainstaluj jako aplikację na telefonie",
-        installDesc: "Szybki dostęp z ekranu głównego i pełny tryb offline.",
-        installBtn: "Zainstaluj",
-        howInstall: "Instrukcja",
-        namePh: "Nazwa (np. Netflix, iCloud)",
-        amtPh: "Kwota",
-        monthly: "Miesięcznie",
-        yearly: "Rocznie",
-        add: "Dodaj subskrypcję",
-        save: "Zapisz zmiany",
-        cancel: "Anuluj",
-        sortDate: "Sortuj: najbliższe odnowienie",
-        sortYear: "Sortuj: najwyższy koszt roczny",
-        sortName: "Sortuj: nazwa A–Z",
-        allCats: "Wszystkie kategorie",
-        exportCsv: "CSV",
-        exportJson: "JSON",
-        import: "Import",
-        resetDemo: "Reset demo",
-        empty: "Brak subskrypcji w tym widoku.",
-        perYear: "rok",
-        perMonth: "mies.",
-        renew: "odnowienie",
-        today: "dziś",
-        overdue: (d) => `po terminie (${d}d)`,
-        inDays: (d) => `za ${d}d`,
-        modalTitle: "Jak zainstalować SubTracker",
-        modalAndroid: "Android (Chrome): kliknij „Zainstaluj” albo menu ⋮ → „Zainstaluj aplikację”.",
-        modalIos: "iPhone (Safari): kliknij „Udostępnij” (kwadrat ze strzałką) → „Dodaj do ekranu głównego”.",
-        modalClose: "Rozumiem",
-        cats: { streaming: "Streaming", cloud: "Chmura", work: "Praca / AI", other: "Inne / Dom" }
-      },
-      en: {
-        subtitle: "Your recurring cost radar · offline PWA",
-        heroLabel: "Total yearly burden",
-        heroSub: (count) => `Active items: ${count} · no login, local-only`,
-        nextLabel: "Next renewal",
-        lblMonth: "Avg / month",
-        lblDay: "Cost / day",
-        lblSoon: "Due ≤ 7 days",
-        installTitle: "Install as a phone app",
-        installDesc: "Home-screen icon, full-screen view, works offline.",
-        installBtn: "Install",
-        howInstall: "How to",
-        namePh: "Name (e.g. Netflix, iCloud)",
-        amtPh: "Amount",
-        monthly: "Monthly",
-        yearly: "Yearly",
-        add: "Add subscription",
-        save: "Save changes",
-        cancel: "Cancel",
-        sortDate: "Sort: next renewal",
-        sortYear: "Sort: highest yearly cost",
-        sortName: "Sort: name A–Z",
-        allCats: "All categories",
-        exportCsv: "CSV",
-        exportJson: "JSON",
-        import: "Import",
-        resetDemo: "Reset demo",
-        empty: "No subscriptions in this view.",
-        perYear: "yr",
-        perMonth: "mo",
-        renew: "renews",
-        today: "today",
-        overdue: (d) => `overdue (${d}d)`,
-        inDays: (d) => `in ${d}d`,
-        modalTitle: "How to install SubTracker",
-        modalAndroid: "Android (Chrome): tap “Install” or menu ⋮ → “Install app”.",
-        modalIos: "iPhone (Safari): tap “Share” → “Add to Home Screen”.",
-        modalClose: "Got it",
-        cats: { streaming: "Streaming", cloud: "Cloud", work: "Work / AI", other: "Home / Other" }
-      }
-    };
+<script>
+const errBox = document.getElementById("errBox");
+window.addEventListener("error", (e) => { errBox.style.display = "block"; errBox.textContent = "JS error: " + e.message; });
 
-    const todayISO = () => new Date().toISOString().slice(0, 10);
-    const demoItems = () => ([
-      { id: crypto.randomUUID(), name: "Streaming Pack", amount: 55, cycle: "monthly", category: "streaming", nextDate: todayISO() },
-      { id: crypto.randomUUID(), name: "Cloud Storage", amount: 44.99, cycle: "monthly", category: "cloud", nextDate: todayISO() },
-      { id: crypto.randomUUID(), name: "AI / Dev Tools", amount: 99, cycle: "monthly", category: "work", nextDate: todayISO() },
-      { id: crypto.randomUUID(), name: "Domain & Security", amount: 249, cycle: "yearly", category: "other", nextDate: todayISO() }
-    ]);
+const KEY = "subtracker_items_v3", PREFS = "subtracker_prefs_v1";
+const CAT_COLORS = { streaming:"#38bdf8", cloud:"#818cf8", work:"#22c55e", other:"#f59e0b" };
+const TXT = {
+  pl: { cats:{streaming:"Streaming",cloud:"Chmura",work:"Praca / AI",other:"Inne"}, add:"Dodaj subskrypcję", save:"Zapisz", sort:[["date","Termin"],["yearDesc","Koszt/rok"],["name","A–Z"]], all:"Wszystkie" },
+  en: { cats:{streaming:"Streaming",cloud:"Cloud",work:"Work / AI",other:"Other"}, add:"Add subscription", save:"Save", sort:[["date","Next date"],["yearDesc","Yearly cost"],["name","A–Z"]], all:"All" }
+};
+const todayISO = () => new Date().toISOString().slice(0,10);
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+const demo = () => [
+  {id:uid(),name:"Streaming Pack",amount:55,cycle:"monthly",category:"streaming",nextDate:todayISO()},
+  {id:uid(),name:"Cloud Storage",amount:44.99,cycle:"monthly",category:"cloud",nextDate:todayISO()},
+  {id:uid(),name:"AI Tools",amount:99,cycle:"monthly",category:"work",nextDate:todayISO()}
+];
+let prefs = JSON.parse(localStorage.getItem(PREFS) || '{"lang":"pl","curr":"PLN"}');
+let items = JSON.parse(localStorage.getItem(KEY) || "null") || demo();
+let editId = null;
 
-    let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "null") || { lang: "pl", curr: "PLN" };
-    let items = JSON.parse(localStorage.getItem(KEY) || "null") || demoItems();
-    let editingId = null;
-    let deferredPrompt = null;
+const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+const savePrefs = () => localStorage.setItem(PREFS, JSON.stringify(prefs));
+const yearly = (it) => it.cycle === "yearly" ? Number(it.amount) : Number(it.amount) * 12;
+const days = (iso) => Math.ceil((new Date(iso+"T00:00:00") - new Date(todayISO()+"T00:00:00")) / 86400000);
+const fmt = (n) => {
+  try { return new Intl.NumberFormat(prefs.lang==="pl"?"pl-PL":"en-US",{style:"currency",currency:prefs.curr}).format(n); }
+  catch { return n.toFixed(2) + " " + prefs.curr; }
+};
 
-    const save = () => localStorage.setItem(KEY, JSON.stringify(items));
-    const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    const fmt = (n) => new Intl.NumberFormat(prefs.lang === "pl" ? "pl-PL" : "en-US", { style: "currency", currency: prefs.curr }).format(n);
-    const daysUntil = (iso) => Math.ceil((new Date(iso + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 86400000);
-    const yearlyCost = (it) => it.cycle === "yearly" ? it.amount : it.amount * 12;
+function syncSelects() {
+  const t = TXT[prefs.lang] || TXT.pl;
+  langSelect.value = prefs.lang; currSelect.value = prefs.curr;
+  const prevCat = category.value || "streaming";
+  category.innerHTML = Object.entries(t.cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  category.value = prevCat;
+  const prevFilter = filterCat.value || "all";
+  filterCat.innerHTML = `<option value="all">${t.all}</option>` + Object.entries(t.cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  filterCat.value = prevFilter;
+  const prevSort = sortBy.value || "date";
+  sortBy.innerHTML = t.sort.map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+  sortBy.value = prevSort;
+  submitBtn.textContent = editId ? t.save : t.add;
+}
 
-    function applyStaticText() {
-      const t = I18N[prefs.lang];
-      document.documentElement.lang = prefs.lang;
-      document.getElementById("langSelect").value = prefs.lang;
-      document.getElementById("currSelect").value = prefs.curr;
-      document.getElementById("subtitle").textContent = t.subtitle;
-      document.getElementById("heroLabel").textContent = t.heroLabel;
-      document.getElementById("nextLabel").textContent = t.nextLabel;
-      document.getElementById("lblMonth").textContent = t.lblMonth;
-      document.getElementById("lblDay").textContent = t.lblDay;
-      document.getElementById("lblSoon").textContent = t.lblSoon;
-      document.getElementById("installTitle").textContent = t.installTitle;
-      document.getElementById("installDesc").textContent = t.installDesc;
-      document.getElementById("installBtn").textContent = t.installBtn;
-      document.getElementById("howInstallBtn").textContent = t.howInstall;
-      document.getElementById("name").placeholder = t.namePh;
-      document.getElementById("amount").placeholder = t.amtPh;
-      document.getElementById("cycle").options[0].textContent = t.monthly;
-      document.getElementById("cycle").options[1].textContent = t.yearly;
-      document.getElementById("submitBtn").textContent = editingId ? t.save : t.add;
-      document.getElementById("cancelEditBtn").textContent = t.cancel;
-      document.getElementById("exportCsvBtn").textContent = t.exportCsv;
-      document.getElementById("exportJsonBtn").textContent = t.exportJson;
-      document.getElementById("importTxt").textContent = t.import;
-      document.getElementById("resetDemoBtn").textContent = t.resetDemo;
-      document.getElementById("modalTitle").textContent = t.modalTitle;
-      document.getElementById("modalAndroid").textContent = t.modalAndroid;
-      document.getElementById("modalIos").textContent = t.modalIos;
-      document.getElementById("modalClose").textContent = t.modalClose;
+function render() {
+  const t = TXT[prefs.lang] || TXT.pl;
+  const totalY = items.reduce((s,x)=>s+yearly(x),0);
+  kpiYear.textContent = fmt(totalY);
+  kpiMonth.textContent = fmt(totalY/12);
+  kpiDay.textContent = fmt(totalY/365);
+  kpiSoon.textContent = items.filter(x=>{const d=days(x.nextDate);return d>=0&&d<=7;}).length;
+  heroSub.textContent = `${items.length} ${prefs.lang==="pl"?"pozycji":"items"}`;
 
-      const catSel = document.getElementById("category");
-      const prevCat = catSel.value || "streaming";
-      catSel.innerHTML = Object.entries(t.cats).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-      catSel.value = prevCat;
+  const next = [...items].sort((a,b)=>a.nextDate.localeCompare(b.nextDate))[0];
+  nextVal.textContent = next ? `${next.name} (${days(next.nextDate)}d)` : "—";
 
-      const filterCat = document.getElementById("filterCat");
-      const prevFilter = filterCat.value || "all";
-      filterCat.innerHTML = `<option value="all">${t.allCats}</option>` +
-        Object.entries(t.cats).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-      filterCat.value = prevFilter;
+  const mix = Object.keys(CAT_COLORS).map(k=>({k,val:items.filter(x=>x.category===k).reduce((s,x)=>s+yearly(x),0)}));
+  mixBar.innerHTML = totalY ? mix.filter(m=>m.val>0).map(m=>`<div style="width:${(m.val/totalY*100).toFixed(1)}%;background:${CAT_COLORS[m.k]}"></div>`).join("") : "";
+  legend.innerHTML = mix.filter(m=>m.val>0).map(m=>`<span><i class="dot" style="background:${CAT_COLORS[m.k]}"></i>${t.cats[m.k]}: <b>${Math.round(m.val/totalY*100)}%</b></span>`).join("");
 
-      const sortBy = document.getElementById("sortBy");
-      const prevSort = sortBy.value || "date";
-      sortBy.innerHTML = `
-        <option value="date">${t.sortDate}</option>
-        <option value="yearDesc">${t.sortYear}</option>
-        <option value="name">${t.sortName}</option>`;
-      sortBy.value = prevSort;
-    }
+  const f = filterCat.value;
+  const rows = (f==="all"?items:items.filter(x=>x.category===f)).sort((a,b)=>{
+    if(sortBy.value==="yearDesc") return yearly(b)-yearly(a);
+    if(sortBy.value==="name") return a.name.localeCompare(b.name);
+    return a.nextDate.localeCompare(b.nextDate);
+  });
 
-    function renderDashboard(t) {
-      const totalYear = items.reduce((s, it) => s + yearlyCost(it), 0);
-      const soonCount = items.filter(it => { const d = daysUntil(it.nextDate); return d >= 0 && d <= 7; }).length;
-      const byDate = [...items].sort((a, b) => a.nextDate.localeCompare(b.nextDate));
-      const nextItem = byDate[0];
+  list.innerHTML = rows.map(it=>{
+    const d = days(it.nextDate);
+    const cls = d<0?"overdue":(d<=7?"soon":"");
+    return `<div class="item">
+      <div><b>${it.name}</b> <span class="badge">${t.cats[it.category]||it.category}</span>
+      <div class="sub">${it.nextDate} <span class="badge ${cls}">${d}d</span></div></div>
+      <div class="row"><b>${fmt(yearly(it))}/yr</b>
+      <button class="ghost sm" onclick="editItem('${it.id}')">✎</button>
+      <button class="ghost sm" onclick="delItem('${it.id}')">✕</button></div>
+    </div>`;
+  }).join("");
+}
 
-      document.getElementById("kpiYear").textContent = fmt(totalYear);
-      document.getElementById("heroSub").textContent = t.heroSub(items.length);
-      document.getElementById("kpiMonth").textContent = fmt(totalYear / 12);
-      document.getElementById("kpiDay").textContent = fmt(totalYear / 365);
-      document.getElementById("kpiSoon").textContent = soonCount;
+window.delItem = (id)=>{ items=items.filter(x=>x.id!==id); save(); render(); };
+window.editItem = (id)=>{
+  const it=items.find(x=>x.id===id); if(!it) return;
+  editId=id; name.value=it.name; amount.value=it.amount; cycle.value=it.cycle; category.value=it.category; nextDate.value=it.nextDate;
+  cancelEditBtn.style.display="inline-block"; syncSelects();
+};
 
-      if (nextItem) {
-        const d = daysUntil(nextItem.nextDate);
-        const when = d < 0 ? t.overdue(Math.abs(d)) : d === 0 ? t.today : t.inDays(d);
-        document.getElementById("nextVal").textContent = `${nextItem.name} · ${when}`;
-      } else {
-        document.getElementById("nextVal").textContent = "—";
-      }
+subForm.addEventListener("submit",(e)=>{
+  e.preventDefault();
+  const rec={name:name.value.trim(),amount:parseFloat(amount.value),cycle:cycle.value,category:category.value,nextDate:nextDate.value};
+  if(!rec.name||isNaN(rec.amount)) return;
+  if(editId) items=items.map(x=>x.id===editId?{...x,...rec}:x); else items.push({id:uid(),...rec});
+  editId=null; subForm.reset(); nextDate.value=todayISO(); cancelEditBtn.style.display="none"; syncSelects(); save(); render();
+});
+cancelEditBtn.addEventListener("click",()=>{ editId=null; subForm.reset(); nextDate.value=todayISO(); cancelEditBtn.style.display="none"; syncSelects(); });
+langSelect.addEventListener("change",e=>{prefs.lang=e.target.value;savePrefs();syncSelects();render();});
+currSelect.addEventListener("change",e=>{prefs.curr=e.target.value;savePrefs();render();});
+sortBy.addEventListener("change",render); filterCat.addEventListener("change",render);
+resetDemoBtn.addEventListener("click",()=>{items=demo();save();render();});
+exportJsonBtn.addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,2)],{type:"application/json"}));a.download="subtracker.json";a.click();});
+exportCsvBtn.addEventListener("click",()=>{const csv=["Name,Amount,Cycle,Category,NextDate",...items.map(x=>`"${x.name}",${x.amount},${x.cycle},${x.category},${x.nextDate}`)].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="subtracker.csv";a.click();});
+importFile.addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;const d=JSON.parse(await f.text());if(Array.isArray(d)){items=d;save();render();}});
 
-      const totals = Object.keys(CAT_COLORS).map(k => ({
-        key: k,
-        label: t.cats[k],
-        color: CAT_COLORS[k],
-        val: items.filter(it => (it.category || "other") === k).reduce((s, it) => s + yearlyCost(it), 0)
-      }));
-
-      const mixBar = document.getElementById("mixBar");
-      const legend = document.getElementById("legend");
-      if (!totalYear) {
-        mixBar.innerHTML = "";
-        legend.innerHTML = `<span>${t.empty}</span>`;
-        return;
-      }
-
-      mixBar.innerHTML = totals
-        .filter(x => x.val > 0)
-        .map(x => `<div class="mix-seg" style="width:${(x.val / totalYear * 100).toFixed(1)}%;background:${x.color}"></div>`)
-        .join("");
-
-      legend.innerHTML = totals
-        .filter(x => x.val > 0)
-        .map(x => `<span><i class="dot" style="background:${x.color}"></i>${x.label}: <strong>${Math.round(x.val / totalYear * 100)}%</strong> (${fmt(x.val)}/${t.perYear})</span>`)
-        .join("");
-    }
-
-    function render() {
-      const t = I18N[prefs.lang];
-      renderDashboard(t);
-
-      const sortBy = document.getElementById("sortBy").value;
-      const filterCat = document.getElementById("filterCat").value;
-      const filtered = filterCat === "all" ? items : items.filter(it => (it.category || "other") === filterCat);
-      const sorted = [...filtered].sort((a, b) => {
-        if (sortBy === "yearDesc") return yearlyCost(b) - yearlyCost(a);
-        if (sortBy === "name") return a.name.localeCompare(b.name, prefs.lang);
-        return a.nextDate.localeCompare(b.nextDate);
-      });
-
-      const list = document.getElementById("list");
-      list.innerHTML = sorted.map(it => {
-        const d = daysUntil(it.nextDate);
-        const tag = d < 0 ? t.overdue(Math.abs(d)) : d === 0 ? t.today : t.inDays(d);
-        const cls = d < 0 ? "overdue" : (d <= 7 ? "soon" : "");
-        const catLabel = t.cats[it.category] || t.cats.other;
-        const dot = CAT_COLORS[it.category] || CAT_COLORS.other;
-        return `
-          <div class="item">
-            <div>
-              <div class="item-title">
-                <i class="dot" style="background:${dot};margin-right:0"></i>
-                <span>${it.name.replace(/</g, "&lt;")}</span>
-                <span class="badge">${catLabel}</span>
-              </div>
-              <div class="item-meta">
-                ${it.cycle === "yearly" ? t.yearly : t.monthly} · ${t.renew}: ${it.nextDate}
-                <span class="badge ${cls}">${tag}</span>
-              </div>
-            </div>
-            <div class="right">
-              <div>
-                <div class="price">${fmt(yearlyCost(it))} / ${t.perYear}</div>
-                <div class="item-meta">${fmt(it.amount)} / ${it.cycle === "yearly" ? t.perYear : t.perMonth}</div>
-              </div>
-              <div class="actions">
-                <button class="ghost sm" onclick="downloadICS('${it.id}')" title="ICS">📅</button>
-                <button class="ghost sm" onclick="editItem('${it.id}')" title="Edit">✎</button>
-                <button class="ghost sm" onclick="removeItem('${it.id}')" title="Delete">✕</button>
-              </div>
-            </div>
-          </div>`;
-      }).join("") || `<div class="card sub">${t.empty}</div>`;
-    }
-
-    window.removeItem = (id) => { items = items.filter(x => x.id !== id); if (editingId === id) resetForm(); save(); render(); };
-    window.editItem = (id) => {
-      const it = items.find(x => x.id === id); if (!it) return;
-      editingId = id;
-      name.value = it.name; amount.value = it.amount; cycle.value = it.cycle;
-      category.value = it.category || "other"; nextDate.value = it.nextDate;
-      submitBtn.textContent = I18N[prefs.lang].save;
-      cancelEditBtn.style.display = "inline-block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    window.downloadICS = (id) => {
-      const it = items.find(x => x.id === id); if (!it) return;
-      const dt = it.nextDate.replace(/-/g, "");
-      const ics = [
-        "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SubTracker//PWA//EN","BEGIN:VEVENT",
-        `UID:${it.id}@subtracker`,`DTSTAMP:${dt}T090000Z`,`DTSTART;VALUE=DATE:${dt}`,
-        `SUMMARY:Renewal: ${it.name} (${fmt(it.amount)})`,
-        "BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY",`DESCRIPTION:Renewal: ${it.name}`,"END:VALARM",
-        "END:VEVENT","END:VCALENDAR"
-      ].join("\r\n");
-      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-      a.download = `subtracker-${it.name.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.ics`; a.click();
-    };
-
-    function resetForm() {
-      editingId = null; subForm.reset(); nextDate.value = todayISO();
-      submitBtn.textContent = I18N[prefs.lang].add; cancelEditBtn.style.display = "none";
-    }
-
-    subForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const rec = { name: name.value.trim(), amount: parseFloat(amount.value), cycle: cycle.value, category: category.value, nextDate: nextDate.value };
-      if (!rec.name || isNaN(rec.amount) || !rec.nextDate) return;
-      if (editingId) items = items.map(x => x.id === editingId ? { ...x, ...rec } : x);
-      else items.push({ id: crypto.randomUUID(), ...rec });
-      save(); resetForm(); render();
-    });
-
-    cancelEditBtn.addEventListener("click", resetForm);
-    sortBy.addEventListener("change", render);
-    filterCat.addEventListener("change", render);
-    langSelect.addEventListener("change", (e) => { prefs.lang = e.target.value; savePrefs(); applyStaticText(); render(); });
-    currSelect.addEventListener("change", (e) => { prefs.curr = e.target.value; savePrefs(); render(); });
-
-    exportJsonBtn.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker-backup.json"; a.click();
-    });
-
-    exportCsvBtn.addEventListener("click", () => {
-      const rows = [["Name","Amount","Cycle","Category","NextDate","YearlyCost"],
-        ...items.map(it => [it.name, it.amount, it.cycle, it.category, it.nextDate, yearlyCost(it).toFixed(2)])];
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker.csv"; a.click();
-    });
-
-    importFile.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0]; if (!file) return;
-      const data = JSON.parse(await file.text());
-      if (Array.isArray(data)) { items = data; save(); render(); }
-    });
-
-    resetDemoBtn.addEventListener("click", () => {
-      items = demoItems(); save(); render();
-    });
-
-    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
-    installBtn.addEventListener("click", async () => {
-      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-      else openModal();
-    });
-    howInstallBtn.addEventListener("click", openModal);
-    window.openModal = () => modalBg.classList.add("open");
-    window.closeModal = () => modalBg.classList.remove("open");
-
-    applyStaticText();
-    nextDate.value = todayISO();
-    render();
-
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-  </script>
+nextDate.value = todayISO();
+syncSelects();
+render();
+</script>
 </body>
 </html>
