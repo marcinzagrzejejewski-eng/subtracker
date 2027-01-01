@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>SubTracker — Licznik subskrypcji</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131c33;
+      --muted: #94a3b8;
+      --text: #f8fafc;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,.09);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi-label { font-size: .78rem; color: var(--muted); }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    form { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 8px; }
+    @media (max-width: 640px) { form { grid-template-columns: 1fr 1fr; } form button { grid-column: 1 / -1; } }
+    input, select, button {
+      background: #0b1224; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: .92rem;
+    }
+    button { background: var(--accent); color: #06121f; font-weight: 700; border: 0; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
+    .list { display: grid; gap: 8px; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .item-title { font-weight: 600; }
+    .item-meta { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+    .badge { font-size: .75rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .soon { color: var(--warn); border-color: rgba(245,158,11,.35); }
+    .right { text-align: right; display: flex; align-items: center; gap: 10px; }
+    .price { font-weight: 700; white-space: nowrap; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>SubTracker</h1>
+      <div class="sub">Koszt miesięczny, roczny i najbliższe odnowienia (dane lokalnie w przeglądarce)</div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="kpi-label">Miesięcznie (szac.)</div><div class="kpi-val" id="kpiMonth">0,00 zł</div></div>
+      <div class="card"><div class="kpi-label">Rocznie</div><div class="kpi-val" id="kpiYear">0,00 zł</div></div>
+      <div class="card"><div class="kpi-label">Odnowienie ≤ 7 dni</div><div class="kpi-val" id="kpiSoon">0</div></div>
+    </div>
+
+    <div class="card">
+      <form id="subForm">
+        <input id="name" placeholder="Nazwa (np. Netflix, iCloud)" required />
+        <input id="amount" type="number" step="0.01" min="0" placeholder="Kwota" required />
+        <select id="cycle">
+          <option value="monthly">Miesięcznie</option>
+          <option value="yearly">Rocznie</option>
+        </select>
+        <input id="nextDate" type="date" required />
+        <button type="submit">Dodaj</button>
+      </form>
+    </div>
+
+    <div class="toolbar">
+      <select id="sortBy">
+        <option value="date">Sortuj: najbliższe odnowienie</option>
+        <option value="yearDesc">Sortuj: najwyższy koszt roczny</option>
+        <option value="name">Sortuj: nazwa A–Z</option>
+      </select>
+      <div class="row">
+        <button class="ghost" id="exportBtn" type="button">Eksport JSON</button>
+        <label class="ghost" style="padding:10px 12px;border-radius:10px;cursor:pointer;">
+          Import JSON <input id="importFile" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+  <script>
+    const KEY = "subtracker_items_v1";
+    const fmt = (n) => n.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    let items = JSON.parse(localStorage.getItem(KEY) || "null") || [
+      { id: crypto.randomUUID(), name: "Chmura (np. iCloud/Drive)", amount: 44.99, cycle: "monthly", nextDate: todayISO() },
+      { id: crypto.randomUUID(), name: "Antywirus / VPN", amount: 199, cycle: "yearly", nextDate: todayISO() }
+    ];
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(items));
+    const daysUntil = (iso) => Math.ceil((new Date(iso + "T00:00:00") - new Date(todayISO() + "T00:00:00")) / 86400000);
+    const yearlyCost = (it) => it.cycle === "yearly" ? it.amount : it.amount * 12;
+
+    function render() {
+      const sortBy = document.getElementById("sortBy").value;
+      const sorted = [...items].sort((a, b) => {
+        if (sortBy === "yearDesc") return yearlyCost(b) - yearlyCost(a);
+        if (sortBy === "name") return a.name.localeCompare(b.name, "pl");
+        return a.nextDate.localeCompare(b.nextDate);
+      });
+
+      const totalYear = items.reduce((s, it) => s + yearlyCost(it), 0);
+      const soonCount = items.filter(it => { const d = daysUntil(it.nextDate); return d >= 0 && d <= 7; }).length;
+
+      document.getElementById("kpiMonth").textContent = fmt(totalYear / 12);
+      document.getElementById("kpiYear").textContent = fmt(totalYear);
+      document.getElementById("kpiSoon").textContent = soonCount;
+
+      const list = document.getElementById("list");
+      list.innerHTML = sorted.map(it => {
+        const d = daysUntil(it.nextDate);
+        const tag = d < 0 ? `po terminie (${Math.abs(d)}d)` : d === 0 ? "dziś" : `za ${d}d`;
+        const soonCls = (d >= 0 && d <= 7) ? "soon" : "";
+        return `
+          <div class="item">
+            <div>
+              <div class="item-title">${it.name.replace(/</g, "&lt;")}</div>
+              <div class="item-meta">
+                ${it.cycle === "yearly" ? "Rocznie" : "Miesięcznie"} · odnowienie: ${it.nextDate}
+                <span class="badge ${soonCls}">${tag}</span>
+              </div>
+            </div>
+            <div class="right">
+              <div>
+                <div class="price">${fmt(yearlyCost(it))} / rok</div>
+                <div class="item-meta">${fmt(it.amount)} / ${it.cycle === "yearly" ? "rok" : "mies."}</div>
+              </div>
+              <button class="ghost" onclick="removeItem('${it.id}')" title="Usuń">✕</button>
+            </div>
+          </div>`;
+      }).join("") || `<div class="card sub">Brak subskrypcji. Dodaj pierwszą powyżej.</div>`;
+    }
+
+    window.removeItem = (id) => { items = items.filter(x => x.id !== id); save(); render(); };
+
+    document.getElementById("subForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const cycle = document.getElementById("cycle").value;
+      const nextDate = document.getElementById("nextDate").value;
+      if (!name || isNaN(amount) || !nextDate) return;
+      items.push({ id: crypto.randomUUID(), name, amount, cycle, nextDate });
+      save(); render(); e.target.reset();
+      document.getElementById("nextDate").value = todayISO();
+    });
+
+    document.getElementById("sortBy").addEventListener("change", render);
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "subtracker-backup.json"; a.click();
+    });
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const data = JSON.parse(await file.text());
+      if (Array.isArray(data)) { items = data; save(); render(); }
+    });
+
+    document.getElementById("nextDate").value = todayISO();
+    render();
+  </script>
+</body>
+</html>
