@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c18">
-<title>SubTracker 2.7</title>
+<title>SubTracker 2.8</title>
 <style>
 :root{--bg:#060a14;--panel:rgba(18,28,52,.9);--panel2:rgba(6,10,20,.58);--text:#f8fafc;--muted:#94a3b8;--accent:#22d3ee;--accent2:#818cf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--border:rgba(148,163,184,.2);--shadow:0 18px 42px #0006}
 [hidden]{display:none!important}
@@ -58,7 +58,13 @@ body.light .big{color:var(--text);background:none}
 .mix::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff38,transparent);transform:translateX(-100%);animation:shimmer 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes shimmer{0%,65%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 
-.legend{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:.8rem;color:var(--muted)}
+.mixMetaRow{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.mixHoverInfo{min-height:24px;display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted)}
+.priorityPills{display:flex;gap:6px;flex-wrap:wrap}
+.prioPill{min-height:30px;padding:4px 10px;border-radius:99px;font-size:.76rem;font-weight:700;background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
+.prioPill.active{background:var(--accent);color:#04111d;border-color:transparent}
+
+.legend{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.8rem;color:var(--muted)}
 .legendItem{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--border);padding:5px 11px;border-radius:99px;min-height:34px;color:var(--text);font-size:.8rem;font-weight:600}
 .legendItem:hover,.legendItem.hi{border-color:var(--cat-color,var(--accent));transform:translateY(-1px)}
 .legendItem.active{border-color:var(--cat-color,var(--accent));background:color-mix(in srgb,var(--cat-color,var(--accent)) 18%,var(--panel2));box-shadow:0 0 0 1px var(--cat-color,var(--accent))}
@@ -159,7 +165,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
         </svg>
       </div>
       <div>
-        <h1>SubTracker <span class="badge">2.7</span></h1>
+        <h1>SubTracker <span class="badge">2.8</span></h1>
         <div class="muted">Dashboard kosztów cyklicznych</div>
       </div>
     </div>
@@ -202,6 +208,15 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
       <button class="kpi" id="kpiNext7" type="button" title="Filtruj odnowienia w 7 dni"><span class="muted">W ciągu 7 dni</span><b id="next7">—</b></button>
     </div>
     <div class="mix" id="mixBar" role="group" aria-label="Pasek kategorii — kliknij, aby filtrować"></div>
+    <div class="mixMetaRow">
+      <div class="mixHoverInfo" id="mixHoverInfo" aria-live="polite">Najedź na segment paska, aby zobaczyć kwotę.</div>
+      <div class="priorityPills" role="group" aria-label="Szybki filtr priorytetu">
+        <button type="button" class="prioPill active" data-prio="all">Wszystkie</button>
+        <button type="button" class="prioPill" data-prio="essential">Niezbędne</button>
+        <button type="button" class="prioPill" data-prio="useful">Przydatne</button>
+        <button type="button" class="prioPill" data-prio="optional">Opcjonalne</button>
+      </div>
+    </div>
     <div class="legend" id="legend" role="group" aria-label="Legenda kategorii"></div>
     <div class="dashFilterBar" id="dashFilterBar" hidden>
       <span id="dashFilterLabel"></span>
@@ -340,6 +355,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 const $=id=>document.getElementById(id);
 const KEYS={items:"subtracker_v2_items",cats:"subtracker_v2_categories",prefs:"subtracker_v2_prefs",history:"subtracker_v2_history",initialized:"subtracker_v2_initialized"};
 const PRESET_ICONS=["🎬","☁️","🤖","🏠","📦","🎵","🎮","🏋️","📰","🛡️","💳","✨"];
+const PRIO_LABELS={essential:"Niezbędne",useful:"Przydatne",optional:"Opcjonalne"};
 const BASE_CATS=[
   {id:"streaming",name:"Streaming",color:"#22d3ee",icon:"🎬"},
   {id:"cloud",name:"Chmura",color:"#818cf8",icon:"☁️"},
@@ -360,7 +376,7 @@ let cats=read(KEYS.cats,defaultCats()),items=read(KEYS.items,null),history=read(
 if(!Array.isArray(cats)||!cats.length)cats=defaultCats();
 cats=cats.map(c=>({...c,icon:iconForCat(c)}));
 if(!Array.isArray(items)){items=[];if(!localStorage.getItem(KEYS.initialized)){items=demoData();localStorage.setItem(KEYS.initialized,"1")}}
-let editId=null,deleteId=null,view="list",dueWindowFilter=null,calDate=new Date(),selectedDay=today(),nextPaymentDate=null,rates={PLN:1},ratesAt=null,lastFocus=null,statusTimer=null;
+let editId=null,deleteId=null,view="list",dueWindowFilter=null,priorityFilter="all",calDate=new Date(),selectedDay=today(),nextPaymentDate=null,rates={PLN:1},ratesAt=null,lastFocus=null,statusTimer=null,mixTotals=new Map(),grandTotal=0;
 function demoData(){return [{id:uid(),name:"Streaming Pack",amount:55,currency:"PLN",cycle:"monthly",category:"streaming",nextDate:iso(new Date(Date.now()+4*86400000)),priority:"useful",budget:0,priceHistory:[]},{id:uid(),name:"Cloud Storage",amount:44.99,currency:"PLN",cycle:"monthly",category:"cloud",nextDate:iso(new Date(Date.now()+18*86400000)),priority:"essential",budget:0,priceHistory:[]},{id:uid(),name:"AI Tools",amount:99,currency:"PLN",cycle:"monthly",category:"work",nextDate:today(),priority:"optional",budget:0,priceHistory:[]},{id:uid(),name:"Domain & Security",amount:249,currency:"PLN",cycle:"yearly",category:"other",nextDate:iso(new Date(Date.now()+120*86400000)),priority:"essential",budget:0,priceHistory:[]}]}
 function save(){try{localStorage.setItem(KEYS.items,JSON.stringify(items));localStorage.setItem(KEYS.cats,JSON.stringify(cats));localStorage.setItem(KEYS.prefs,JSON.stringify(prefs));localStorage.setItem(KEYS.history,JSON.stringify(history));$("backupInfo").textContent="Ostatni zapis lokalny: "+new Date().toLocaleString("pl-PL")}catch(e){showError("Nie udało się zapisać danych: "+e.message)}}
 function showError(msg){$("error").textContent=msg;$("error").style.display="block"}
@@ -393,12 +409,22 @@ function setHighlight(catId){
   document.querySelectorAll("[data-cat-highlight]").forEach(el=>{
     el.classList.toggle("hi",Boolean(catId)&&el.dataset.catHighlight===catId);
   });
+  const info=$("mixHoverInfo");
+  if(!catId||!mixTotals.has(catId)){
+    info.textContent="Najedź na segment paska, aby zobaczyć kwotę.";
+    return;
+  }
+  const c=category(catId);
+  const v=mixTotals.get(catId);
+  const pct=grandTotal?Math.round(v/grandTotal*100):0;
+  info.innerHTML=`<span class="colorSwatch" style="background:${esc(c.color)}"></span><strong>${esc(iconForCat(c))} ${esc(c.name)}</strong><span>${pct}% · ${currencyFmt(v)} / rok (${currencyFmt(v/12)} / mies.)</span>`;
 }
 
 function render(){
   advanceExpired();syncSelects();
   const activeCat=$("filter").value;
   const total=items.map(annual).filter(v=>v!==null).reduce((a,b)=>a+b,0);
+  grandTotal=total;
   const avgMonth=total/12;
   $("annualTotal").textContent=currencyFmt(total);
   $("monthlyTotal").textContent=currencyFmt(avgMonth);
@@ -424,6 +450,7 @@ function render(){
   $("ringLabel").textContent=`${pct}%`;
 
   const mix=cats.map(c=>({c,v:items.filter(x=>x.category===c.id).reduce((s,x)=>s+(annual(x)||0),0)})).filter(x=>x.v>0);
+  mixTotals=new Map(mix.map(m=>[m.c.id,m.v]));
   const mixEl=$("mixBar");
   mixEl.classList.toggle("hasSelection",activeCat!=="all");
   mixEl.innerHTML=mix.map(m=>{
@@ -438,15 +465,19 @@ function render(){
     return `<button type="button" class="legendItem ${isAct?"active":""}" data-cat-filter="${esc(m.c.id)}" data-cat-highlight="${esc(m.c.id)}" style="--cat-color:${esc(m.c.color)}" aria-pressed="${isAct}" title="${currencyFmt(m.v)} / rok"><span class="colorSwatch" style="background:${esc(m.c.color)}" aria-hidden="true"></span><span>${esc(iconForCat(m.c))}</span><span>${esc(m.c.name)}</span><strong>${pctCat}%</strong></button>`;
   }).join("");
 
+  document.querySelectorAll("[data-prio]").forEach(b=>b.classList.toggle("active",b.dataset.prio===priorityFilter));
+
   const filterBar=$("dashFilterBar");
-  if(activeCat!=="all"||dueWindowFilter!==null){
+  const parts=[];
+  if(activeCat!=="all"){
+    const c=category(activeCat);
+    parts.push(`<span class="colorSwatch" style="display:inline-block;vertical-align:middle;background:${esc(c.color)}"></span> <strong>${esc(iconForCat(c))} ${esc(c.name)}</strong>`);
+  }
+  if(priorityFilter!=="all")parts.push(`Priorytet: <strong>${esc(PRIO_LABELS[priorityFilter])}</strong>`);
+  if(dueWindowFilter!==null)parts.push(`Odnowienia w <strong>${dueWindowFilter} dni</strong>`);
+  if(parts.length){
     filterBar.hidden=false;
-    if(activeCat!=="all"){
-      const c=category(activeCat);
-      $("dashFilterLabel").innerHTML=`Aktywny filtr: <span class="colorSwatch" style="display:inline-block;vertical-align:middle;background:${esc(c.color)}"></span> <strong>${esc(iconForCat(c))} ${esc(c.name)}</strong>`;
-    }else{
-      $("dashFilterLabel").innerHTML=`Aktywny filtr: <strong>Odnowienia w ciągu ${dueWindowFilter} dni</strong>`;
-    }
+    $("dashFilterLabel").innerHTML="Aktywny filtr: "+parts.join(" · ");
   }else{
     filterBar.hidden=true;
   }
@@ -460,10 +491,11 @@ function renderList(){
   const f=$("filter").value,q=($("search")?.value||"").trim().toLocaleLowerCase("pl-PL");
   let rows=items.filter(x=>{
     const catOk=f==="all"||x.category===f;
+    const prioOk=priorityFilter==="all"||x.priority===priorityFilter;
     const qOk=!q||x.name.toLocaleLowerCase("pl-PL").includes(q)||category(x.category).name.toLocaleLowerCase("pl-PL").includes(q);
     const d=daysBetween(x.nextDate,today());
     const dueOk=dueWindowFilter===null||(d>=0&&d<=dueWindowFilter);
-    return catOk&&qOk&&dueOk;
+    return catOk&&prioOk&&qOk&&dueOk;
   });
   rows.sort((a,b)=>$("sort").value==="cost"?(annual(b)||0)-(annual(a)||0):$("sort").value==="name"?a.name.localeCompare(b.name,"pl"):a.nextDate.localeCompare(b.nextDate));
   $("listCount").textContent=`${rows.length} z ${items.length} subskrypcji`;
@@ -539,10 +571,11 @@ $("listRows").addEventListener("click",e=>{
   if(e.target.closest("#emptyAdd"))setView("add");
 });
 
-/* Interaktywność dashboardu */
 document.querySelector(".hero").addEventListener("click",e=>{
   const catBtn=e.target.closest("[data-cat-filter]");
   if(catBtn){toggleCategoryFilter(catBtn.dataset.catFilter);return}
+  const prioBtn=e.target.closest("[data-prio]");
+  if(prioBtn){priorityFilter=prioBtn.dataset.prio;setView("list");render();return}
   if(e.target.closest("#dashClearFilter")){resetFilters();return}
   if(e.target.closest("#ringBtn")||e.target.closest("#kpiMonthly")){setView("insights");return}
   if(e.target.closest("#kpiNext30")){setView("calendar");return}
@@ -559,6 +592,10 @@ document.querySelector(".hero").addEventListener("mouseover",e=>{
   const el=e.target.closest("[data-cat-highlight]");
   setHighlight(el?el.dataset.catHighlight:null);
 });
+document.querySelector(".hero").addEventListener("focusin",e=>{
+  const el=e.target.closest("[data-cat-highlight]");
+  setHighlight(el?el.dataset.catHighlight:null);
+});
 document.querySelector(".hero").addEventListener("mouseleave",()=>setHighlight(null));
 
 function openModal(id,trigger){lastFocus=trigger||document.activeElement;$(id).classList.add("open")}
@@ -572,7 +609,7 @@ $("themeBtn").onclick=()=>{document.body.classList.toggle("light");prefs.theme=d
 if(prefs.theme==="light")document.body.classList.add("light");$("themeBtn").textContent=prefs.theme==="light"?"🌙 Ciemny":"☀ Jasny";
 $("filter").onchange=()=>{dueWindowFilter=null;render()};
 $("sort").onchange=renderList;$("search").addEventListener("input",renderList);
-function resetFilters(){$("search").value="";$("filter").value="all";dueWindowFilter=null;$("sort").value="date";render()}
+function resetFilters(){$("search").value="";$("filter").value="all";priorityFilter="all";dueWindowFilter=null;$("sort").value="date";render()}
 $("resetFilters").onclick=resetFilters;
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $("prevMonth").onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
