@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070c18">
-<title>SubTracker 2.3</title>
+<title>SubTracker 2.4</title>
 <style>
 :root{--bg:#060a14;--panel:rgba(18,28,52,.9);--panel2:rgba(6,10,20,.58);--text:#f8fafc;--muted:#94a3b8;--accent:#22d3ee;--accent2:#818cf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--border:rgba(148,163,184,.2);--shadow:0 18px 42px #0006}
 *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -18,24 +18,22 @@ button.secondary{background:var(--panel2);border:1px solid var(--border);color:v
 button.danger{background:#f8717120;color:var(--bad);border:1px solid #f8717166}
 button.small{padding:7px 10px;font-size:.82rem;min-height:36px}
 button:disabled{opacity:.5;cursor:not-allowed}
-.wrap{max-width:1100px;margin:auto;display:grid;gap:12px}
+.wrap{max-width:1040px;margin:auto;display:grid;gap:12px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#0b1326,#1b2559);border:1px solid #22d3ee77;font-size:21px}
 h1{font-size:1.38rem;margin:0;letter-spacing:-.035em}.muted{color:var(--muted);font-size:.83rem}.controls,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px;box-shadow:var(--shadow);backdrop-filter:blur(14px);min-width:0}
 
-/* COMPACT DASHBOARD */
 .hero{background:linear-gradient(135deg,#22d3ee22,#818cf822 55%,var(--panel));border-color:#22d3ee55}
 .heroTop{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .eyebrow{font-size:.71rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:800}
-.big{font-size:clamp(1.85rem,5.5vw,2.65rem);font-weight:850;letter-spacing:-.04em;margin:2px 0}
+.big{font-size:clamp(1.85rem,5.5vw,2.6rem);font-weight:850;letter-spacing:-.04em;margin:2px 0}
 .pill{background:var(--panel2);border:1px solid var(--border);border-radius:13px;padding:10px 13px;min-width:185px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .kpi{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:1.15rem;margin-top:3px}
 .mix{height:10px;display:flex;overflow:hidden;border-radius:99px;background:var(--panel2);margin-top:12px}.mix>span{height:100%}
 .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:.78rem;color:var(--muted)}
 
-/* NAVIGATION BAR */
 .navBar{padding:8px;border-radius:16px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .tab{background:var(--panel2);border:1px solid var(--border);color:var(--text);min-height:44px;padding:8px 10px;border-radius:12px;font-size:.86rem;white-space:nowrap}
@@ -114,7 +112,7 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
   <header>
     <div class="brand">
       <div class="logo" aria-hidden="true">◉</div>
-      <div><h1>SubTracker <span class="badge">2.3</span></h1><div class="muted">Dashboard kosztów cyklicznych</div></div>
+      <div><h1>SubTracker <span class="badge">2.4</span></h1><div class="muted">Dashboard kosztów cyklicznych</div></div>
     </div>
     <div class="controls">
       <select id="currency" aria-label="Waluta prezentacji"><option>PLN</option><option>EUR</option><option>USD</option><option>GBP</option></select>
@@ -123,7 +121,6 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     </div>
   </header>
 
-  <!-- ZAWSZE WIDOCZNY DASHBOARD -->
   <section class="card hero" aria-label="Podsumowanie kosztów">
     <div class="heroTop">
       <div>
@@ -147,7 +144,6 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     <div class="legend" id="legend"></div>
   </section>
 
-  <!-- MENU WIDOKÓW -->
   <nav class="card navBar" aria-label="Menu główne">
     <div class="tabs" role="tablist">
       <button class="tab active" role="tab" aria-selected="true" data-view="list">📋 Subskrypcje</button>
@@ -158,7 +154,6 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     </div>
   </nav>
 
-  <!-- WIDOK 1: LISTA SUBSKRYPCJI -->
   <section id="listView" class="card" aria-label="Lista subskrypcji">
     <div class="listTools">
       <label class="searchBox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Szukaj subskrypcji…" autocomplete="off" aria-label="Szukaj subskrypcji"></label>
@@ -175,7 +170,6 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     <div id="listRows" class="list"></div>
   </section>
 
-  <!-- WIDOK 2: FORMULARZ DODAWANIA / EDYCJI -->
   <section id="addView" class="card" hidden aria-label="Formularz subskrypcji">
     <div class="sectionHead">
       <div><h2 id="formHeading">＋ Dodaj subskrypcję</h2><div class="muted">Uzupełnij podstawowe informacje. Resztę możesz ustawić w opcjach dodatkowych.</div></div>
@@ -202,7 +196,6 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     </form>
   </section>
 
-  <!-- WIDOK 3: KALENDARZ -->
   <section id="calendarView" class="card" hidden aria-label="Kalendarz płatności">
     <div class="calendarHead">
       <button class="secondary small" id="prevMonth" type="button" aria-label="Poprzedni miesiąc">‹</button>
@@ -213,7 +206,6 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     <div id="dayDetails" class="notice" style="margin-top:12px">Wybierz dzień, aby zobaczyć płatności.</div>
   </section>
 
-  <!-- WIDOK 4: ANALIZA -->
   <section id="insightsView" class="two" hidden aria-label="Analiza kosztów i oszczędności">
     <div class="card">
       <h2>Potencjalne oszczędności</h2>
@@ -236,7 +228,6 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
     </div>
   </section>
 
-  <!-- WIDOK 5: DANE I KOPIE ZAPASOWE -->
   <section id="dataView" class="card" hidden aria-label="Dane i kopie zapasowe">
     <h2>Dane, kopie zapasowe i przypomnienia</h2>
     <p class="muted">Dane są przechowywane lokalnie w tej przeglądarce. Eksportuj kopię JSON, aby przenieść je na inne urządzenie.</p>
@@ -294,7 +285,7 @@ function demoData(){return [{id:uid(),name:"Streaming Pack",amount:55,currency:"
 function save(){try{localStorage.setItem(KEYS.items,JSON.stringify(items));localStorage.setItem(KEYS.cats,JSON.stringify(cats));localStorage.setItem(KEYS.prefs,JSON.stringify(prefs));localStorage.setItem(KEYS.history,JSON.stringify(history));$("backupInfo").textContent="Ostatni zapis lokalny: "+new Date().toLocaleString("pl-PL")}catch(e){showError("Nie udało się zapisać danych: "+e.message)}}
 function showError(msg){$("error").textContent=msg;$("error").style.display="block"}
 function clearError(){$("error").style.display="none"}
-function showStatus(msg){$("status").textContent=msg;$("status").style.display="block";clearTimeout(statusTimer);statusTimer=setTimeout(()=>{$("status").style.display="none"},4000)}
+function showStatus(msg){$("status").textContent=msg;$("status").style.display="block";clearTimeout(statusTimer);statusTimer=setTimeout(()=>{$("status").style.display="none"},4500)}
 function validItem(x){return x&&typeof x==="object"&&typeof x.name==="string"&&x.name.trim().length>0&&Number.isFinite(Number(x.amount))&&Number(x.amount)>0&&["monthly","yearly","weekly"].includes(x.cycle)&&["PLN","EUR","USD","GBP"].includes(x.currency)&&typeof x.nextDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x.nextDate)}
 function normalizedItem(x){return {...x,id:String(x.id||uid()),name:x.name.trim(),amount:Number(x.amount),currency:x.currency||"PLN",cycle:x.cycle||"monthly",category:cats.some(c=>c.id===x.category)?x.category:cats[0].id,priority:["essential","useful","optional"].includes(x.priority)?x.priority:"useful",budget:Math.max(0,Number(x.budget)||0),priceHistory:Array.isArray(x.priceHistory)?x.priceHistory:[]}}
 function currencyFmt(n,currency=prefs.currency){return new Intl.NumberFormat("pl-PL",{style:"currency",currency,maximumFractionDigits:2}).format(n)}
@@ -433,8 +424,46 @@ $("exportCsv").onclick=()=>{const rows=[["Nazwa","Kwota","Waluta","Cykl","Katego
 $("importFile").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());const imported=Array.isArray(d)?d:d.items;if(!Array.isArray(imported)||!imported.every(validItem))throw Error("Niepoprawna lista subskrypcji.");if(!confirm(`Import zastąpi obecne ${items.length} pozycji. Kontynuować?`))return;const newCats=Array.isArray(d.cats)&&d.cats.length?d.cats.filter(c=>c&&typeof c.id==="string"&&typeof c.name==="string"&&/^#[0-9a-f]{6}$/i.test(c.color)):cats;if(!newCats.length)throw Error("Brak poprawnych kategorii.");cats=newCats;items=imported.map(normalizedItem);if(Array.isArray(d.history))history=d.history.filter(p=>p&&typeof p.name==="string");clearError();save();resetForm();render();setView("list");showStatus("Zaimportowano kopię zapasową.")}catch(err){showError("Import nie powiódł się: "+err.message)}finally{e.target.value=""}};
 $("demoBtn").onclick=()=>{if(!confirm("Załadować przykładowe dane? Obecna lista zostanie zastąpiona."))return;cats=defaultCats();items=demoData();history=[];clearError();save();resetForm();render();setView("list");showStatus("Załadowano przykładowe dane.")};
 $("clearBtn").onclick=()=>{if(!confirm("Usunąć wszystkie subskrypcje i historię? Tej operacji nie można cofnąć."))return;items=[];history=[];clearError();save();resetForm();render();setView("list");showStatus("Usunięto wszystkie dane.")};
-$("notifyBtn").onclick=async()=>{if(!("Notification"in window)){showError("Ta przeglądarka nie obsługuje powiadomień.");return}const p=await Notification.requestPermission();if(p==="granted"){checkNotifications();$("notifyBtn").textContent="Przypomnienia włączone";showStatus("Włączono przypomnienia.")}else showError("Nie przyznano uprawnienia do powiadomień.")};
-function checkNotifications(){if(!("Notification"in window)||Notification.permission!=="granted")return;const sent=read("subtracker_v2_notified",{}),now=today();items.forEach(x=>{const d=daysBetween(x.nextDate,now);if(d>=0&&d<=3){const key=x.id+"_"+x.nextDate;if(!sent[key]){new Notification("SubTracker – zbliża się płatność",{body:`${x.name}: ${money(x.amount,x.currency)} · ${d===0?"dzisiaj":`za ${d} dni`}`});sent[key]=1}}});localStorage.setItem("subtracker_v2_notified",JSON.stringify(sent))}
+
+async function sendAlert(title,body){
+  try{
+    if("serviceWorker"in navigator){
+      const reg=await navigator.serviceWorker.getRegistration();
+      if(reg&&typeof reg.showNotification==="function"){await reg.showNotification(title,{body});return}
+    }
+    if(typeof Notification==="function"&&Notification.permission==="granted"){
+      try{new Notification(title,{body});return}catch{}
+    }
+  }catch{}
+  showStatus(title+": "+body);
+}
+
+$("notifyBtn").onclick=async()=>{
+  if(!("Notification"in window)){showStatus("Przeglądarka nie obsługuje powiadomień systemowych — używam powiadomień w aplikacji.");return}
+  try{
+    const p=await Notification.requestPermission();
+    if(p==="granted"){$("notifyBtn").textContent="Przypomnienia włączone";await checkNotifications();showStatus("Włączono przypomnienia.")}
+    else showStatus("Powiadomienia systemowe wyłączone — używam podpowiedzi w aplikacji.")
+  }catch{showStatus("Powiadomienia systemowe są zablokowane w tym trybie.")}
+};
+
+async function checkNotifications(){
+  if(!("Notification"in window)||Notification.permission!=="granted")return;
+  const sent=read("subtracker_v2_notified",{}),now=today();
+  let changed=false;
+  for(const x of items){
+    const d=daysBetween(x.nextDate,now);
+    if(d>=0&&d<=3){
+      const key=x.id+"_"+x.nextDate;
+      if(!sent[key]){
+        await sendAlert("SubTracker – zbliża się płatność",`${x.name}: ${money(x.amount,x.currency)} · ${d===0?"dzisiaj":`za ${d} dni`}`);
+        sent[key]=1;changed=true;
+      }
+    }
+  }
+  if(changed)localStorage.setItem("subtracker_v2_notified",JSON.stringify(sent));
+}
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("catsModal").classList.contains("open"))closeModal("catsModal");if($("confirmModal").classList.contains("open"))$("confirmCancel").click()}});
 window.addEventListener("error",e=>showError(e.message));window.addEventListener("unhandledrejection",e=>showError(String(e.reason||e)));
 $("date").value=today();if(!localStorage.getItem(KEYS.initialized))localStorage.setItem(KEYS.initialized,"1");render();loadRates();checkNotifications();
